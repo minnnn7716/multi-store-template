@@ -76,8 +76,8 @@
           "image": { "src": "/images/florist-bouquet.svg", "alt": "暖色背景中的花束插圖" },
           "title": "暖杏花束",
           "description": "以杏色花材搭配柔粉，適合日常送禮。",
-          "href": "#contact",
-          "linkLabel": "洽詢暖杏花束"
+          "href": "/florist/services/apricot-bouquet",
+          "linkLabel": "了解更多"
         },
         {
           "image": { "src": "/images/florist-hero.svg", "alt": "淡綠背景中的花束插圖" },
@@ -113,11 +113,6 @@
       {
         "type": "address",
         "value": "示範市花園路 10 號"
-      },
-      {
-        "type": "line",
-        "value": "花日花藝模擬預約",
-        "href": "https://example.com/florist-line"
       }
     ],
     "hours": [

@@ -41,6 +41,10 @@ test("核心區塊、聯絡、SEO、語意與錨點", async ({ page }) => {
       await expect(page.locator("nav")).toHaveCount(1);
       await expect(page.locator("main")).toHaveCount(1);
       await expect(page.locator("footer")).toContainText(store.footer.text);
+      const navbar = page.locator("[data-store-navbar]");
+      const toggle = page.getByRole("button", { name: "開啟選單" });
+      if (width === 375) await toggle.click();
+      else await expect(toggle).toHaveCount(0);
       for (const item of store.contact.items) {
         const contact = page.locator("#contact");
         await expect(contact.locator(`[data-contact-icon="${item.type}"]`)).toHaveCount(1);
@@ -48,21 +52,51 @@ test("核心區塊、聯絡、SEO、語意與錨點", async ({ page }) => {
         if (href) await expect(contact.getByRole("link", { name: item.value })).toHaveAttribute("href", href);
       }
       await page.getByRole("navigation").getByRole("link", { name: store.services[0].navLabel }).click();
-      await expect.poll(async () => (await page.locator(`[data-service] h2`).first().boundingBox())?.y).toBeLessThan(900);
+      const serviceHeading = page.locator("[data-service] h2").first();
+      await expect(serviceHeading).toBeInViewport();
+      await expect.poll(() => navbar.evaluate(el => el.getBoundingClientRect().top)).toBe(0);
+      await expect.poll(async () => {
+        const section = await page.locator("[data-service]").first().boundingBox();
+        const header = await navbar.boundingBox();
+        return Math.abs(section!.y - header!.y - header!.height);
+      }).toBeLessThanOrEqual(1);
+      await expect.poll(() => serviceHeading.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan((await navbar.boundingBox())!.height);
       const font = await page.locator("[data-store]").evaluate(el => getComputedStyle(el).fontFamily);
       expect(font.endsWith(store.theme.font.category)).toBe(true);
     }
   }
 });
 
-test("頁內連結平滑捲動並尊重減少動態效果偏好", async ({ page }) => {
+test("固定頂端與手機漢堡選單，錨點保留平滑捲動與焦點", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  const toggle = page.locator('button[aria-controls="store-navigation"]');
+  const nav = page.getByRole("navigation", { name: "店家導覽" });
+  const header = page.locator("[data-store-navbar]");
   for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.emulateMedia({ reducedMotion });
     await page.goto("/florist");
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe(reducedMotion === "reduce" ? "auto" : "smooth");
-    await page.getByRole("navigation").getByRole("link", { name: "聯絡資訊" }).press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(nav).toBeHidden();
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(nav).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(nav.getByRole("link").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(nav).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await toggle.click();
+    await nav.getByRole("link", { name: "聯絡資訊" }).press("Enter");
     await expect(page).toHaveURL(/#contact$/);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(nav).toBeHidden();
+    await expect(page.locator("#contact")).toBeFocused();
     await expect(page.locator("#contact h2")).toBeInViewport();
+    await expect.poll(() => header.evaluate(el => el.getBoundingClientRect().top)).toBe(0);
+    const heading = await page.locator("#contact h2").boundingBox();
+    expect(heading!.y).toBeGreaterThan((await header.boundingBox())!.height);
   }
 });
 
@@ -170,8 +204,18 @@ test("版型矩陣及輪播首尾、鍵盤與單張", async ({ page }) => {
     const first = carousel.locator(".slick-active article").first();
     const [image, heading] = await Promise.all([first.locator("img").boundingBox(), first.locator("h3").boundingBox()]);
     expect(heading!.y).toBeGreaterThan(image!.y + image!.height);
+    expect(image!.height).toBeLessThanOrEqual(image!.width);
+    if (width > 375) {
+      const controls = (await carousel.getByRole("button", { name: "下一張" }).boundingBox())!;
+      expect(intro.height).toBeCloseTo(pictures.height);
+      expect(intro.y + intro.height - controls.y - controls.height).toBeCloseTo(8);
+      expect(image!.height).toBeLessThanOrEqual(900 * 0.46);
+    }
     await expect(first.locator("p")).toHaveText(carouselConfig.items[0].description);
-    await expect(first.getByRole("link", { name: "洽詢暖杏花束" })).toHaveAttribute("href", "#contact");
+    const detailLink = first.getByRole("link", { name: "了解更多：暖杏花束" });
+    await expect(detailLink).toHaveAttribute("href", carouselConfig.items[0].href);
+    await expect(detailLink.getByText("了解更多", { exact: true })).toBeVisible();
+    await expect(detailLink.locator('svg[aria-hidden="true"]')).toBeVisible();
     if (visibleCount === 3) await expect(carousel.locator(".slick-active article").nth(2).locator("h3, p, a")).toHaveCount(0);
     await expect.poll(() => carousel.locator('a[href="#service-weddings"]').evaluateAll(links => links.length > 0 && links.every(link => link.closest("[inert]")))).toBe(true);
     if (width === 1280) {
@@ -232,6 +276,54 @@ test("版型矩陣及輪播首尾、鍵盤與單張", async ({ page }) => {
   } finally { await writeFile(filename, original); }
 });
 
+test("整張輪播卡片連結、框內縮放與動態子頁", async ({ page }) => {
+  const detailPath = "/florist/services/apricot-bouquet";
+  const detailHeading = page.getByRole("heading", { level: 1, name: "暖杏花束子頁面" });
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/florist");
+  const carousel = page.locator('[data-service-layout="carousel"]');
+  await expect(carousel.locator(".slick-active article")).toHaveCount(3);
+  const link = carousel.getByRole("link", { name: "了解更多：暖杏花束" });
+  const frame = link.locator("img").locator("..");
+  const heading = link.getByRole("heading", { name: "暖杏花束" });
+  const description = link.getByText("以杏色花材搭配柔粉，適合日常送禮。");
+  const image = link.locator("img");
+  await description.scrollIntoViewIfNeeded();
+  const frameSize = () => frame.evaluate(el => [el.clientWidth, el.clientHeight]);
+  const size = await frameSize();
+  const color = await heading.evaluate(el => getComputedStyle(el).color);
+  await description.hover();
+  await expect(heading).not.toHaveCSS("color", color);
+  await expect(frame).toHaveCSS("overflow", "hidden");
+  await expect(image).toHaveCSS("scale", "1.05");
+  expect(await frameSize()).toEqual(size);
+
+  const plainCard = carousel.locator(".slick-active article").filter({ hasText: "春日花束" });
+  await plainCard.hover();
+  await expect(plainCard.getByRole("link")).toHaveCount(0);
+  await expect(plainCard.locator("img")).toHaveCSS("scale", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await image.hover();
+  await expect(image).toHaveCSS("scale", "none");
+  await image.click();
+  await expect(page).toHaveURL(detailPath);
+  await expect(detailHeading).toBeVisible();
+
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/florist");
+  await description.click();
+  await expect(detailHeading).toBeVisible();
+  await page.reload();
+  await expect(detailHeading).toBeVisible();
+  await page.goto("/florist");
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(detailHeading).toBeVisible();
+  expect((await page.goto("/florist/services/unknown"))?.status()).toBe(404);
+  expect((await page.goto("/gym/services/apricot-bouquet"))?.status()).toBe(404);
+});
+
 test("色階在頁面生效並修正低對比文字", async ({ page }) => {
   const filename = "data/stores/florist.json";
   const original = await readFile(filename, "utf8");
@@ -252,6 +344,10 @@ test("色階在頁面生效並修正低對比文字", async ({ page }) => {
       expect(rgbToHex(await first.locator("header p").evaluate(el => getComputedStyle(el).color))).toBe(palette["neutral-700"]);
       const second = page.locator("[data-service]").nth(1);
       expect(rgbToHex(await second.evaluate(el => getComputedStyle(el).backgroundColor))).toBe(palette["primary-100"]);
+      expect(rgbToHex(await second.locator("h2").evaluate(el => getComputedStyle(el).color))).toBe(palette["primary-900"]);
+      const carouselTitle = page.locator('[data-service-layout="carousel"] h2');
+      expect(rgbToHex(await carouselTitle.evaluate(el => getComputedStyle(el).color))).toBe(palette["primary-900"]);
+      expect(rgbToHex(await page.locator("#page-title").evaluate(el => getComputedStyle(el).color))).toBe("#000000");
       const [background, foreground] = await page.getByRole("button", { name: "下一張" }).evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color]);
       expect(rgbToHex(background)).toBe(palette["primary-700"]);
       expect(contrast(rgbToHex(background), rgbToHex(foreground))).toBeGreaterThanOrEqual(4.5);

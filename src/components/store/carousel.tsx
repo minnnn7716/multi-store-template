@@ -23,23 +23,41 @@ function cardsPerView() {
 }
 
 function SlideCard({ item }: { item: Slide }) {
-  return (
-    <article>
-      <img
-        className="aspect-[4/5] w-full rounded-lg object-cover md:max-h-[58svh]"
-        src={item.image.src}
-        alt={item.image.alt}
-        loading="lazy"
-        draggable={false}
-      />
-      {item.title && <h3 className="mt-4 text-lg leading-snug font-semibold text-service-title sm:text-xl">{item.title}</h3>}
+  const label = item.linkLabel ?? "查看詳情";
+  const subject = item.title ?? item.image.alt;
+  const genericLabel = !item.linkLabel || label === "了解更多";
+  const content = (
+    <>
+      <div className="overflow-hidden rounded-lg">
+        <img
+          className="aspect-[9/8] w-full object-cover md:max-h-[46svh] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+          src={item.image.src}
+          alt={item.image.alt}
+          loading="lazy"
+          draggable={false}
+        />
+      </div>
+      {item.title && <h3 className="mt-4 text-lg leading-snug font-semibold text-service-title group-hover:text-service-link-hover sm:text-xl">{item.title}</h3>}
       {item.description && <p className="mt-2 text-base leading-relaxed">{item.description}</p>}
       {item.href && (
-        <a href={item.href} className="mt-3 inline-block font-semibold break-words underline underline-offset-4">
-          {item.linkLabel ?? "查看詳情"}
-          {!item.linkLabel && (item.title || item.image.alt) && <span className="sr-only">：{item.title ?? item.image.alt}</span>}
-        </a>
+        <span className="mt-3 inline-flex items-center gap-2 font-semibold break-words underline underline-offset-4">
+          <span>{label}</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0">
+            <path d="M4 12h15m-6-6 6 6-6 6" />
+          </svg>
+        </span>
       )}
+    </>
+  );
+
+  return (
+    <article>
+      {item.href ? (
+        <a href={item.href} aria-label={genericLabel && subject ? `${label}：${subject}` : label}
+          className="group block h-full cursor-pointer rounded-lg hover:text-service-link-hover">
+          {content}
+        </a>
+      ) : content}
     </article>
   );
 }
@@ -74,12 +92,12 @@ function CarouselLayout({ id, title, description, items, visibleCount }: Carouse
   }, [hasMore]);
 
   return (
-    <div className="mx-auto grid w-full max-w-[90rem] shrink-0 items-start gap-7 px-5 sm:px-10 md:my-auto md:grid-cols-[minmax(11rem,1fr)_minmax(0,3fr)] md:gap-10">
-      <header className="min-w-0">
+    <div className="mx-auto grid w-full max-w-[90rem] shrink-0 gap-7 px-5 sm:px-10 md:my-auto md:grid-cols-[minmax(11rem,1fr)_minmax(0,3fr)] md:gap-10">
+      <header className="flex min-w-0 flex-col md:py-2">
         <h2 id={`heading-${id}`} className="text-3xl leading-snug font-bold text-service-title sm:text-4xl">{title}</h2>
         <p className="mt-4 text-lg leading-relaxed">{description}</p>
         {hasMore && (
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-auto md:pt-6">
             <p role="status" className="mr-1 text-lg tabular-nums">
               <span aria-hidden="true">{formatPosition(index + 1)} / {formatPosition(items.length)}</span>
               <span className="sr-only">第 {index + 1} 張，共 {items.length} 張</span>

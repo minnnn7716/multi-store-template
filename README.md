@@ -97,25 +97,27 @@ npm run start
 
 例如將花店 `hero.layout` 改成 `image-only`，刪除同層的 `description`，重新載入 `/florist` 即可看到純圖主視覺。
 
-花店的「本季花藝」示範 React Slick Multiple Items。1024px 起顯示三張，768px 起顯示兩張，標題與控制在左、卡片在右。手機顯示一張，控制在輪播上方。可按上一張／下一張或用 Tab 搭配 Enter、Space，每次移動一張並首尾循環。所有卡片都能同時顯示時會隱藏控制。桌機區塊維持 `100svh`，較長的內容可在區塊內捲動。
+花店的「本季花藝」示範 React Slick Multiple Items。1024px 起顯示三張，768px 起顯示兩張。雙欄等高，標題和描述在左上，控制靠左欄底部，右側圖片最高 `46svh`。手機顯示一張，控制在輪播上方。可按上一張／下一張或用 Tab 搭配 Enter、Space，每次移動一張並首尾循環。所有卡片都能同時顯示時會隱藏控制。桌機區塊維持 `100svh`，較長的內容可在區塊內捲動。
 
-輪播的每一筆 `items` 設定可以只放圖片，也可以加入圖片下方的小標、描述及連結。 `href` 接受 HTTPS 網址、例如 `/gym` 的站內路徑，或例如 `#contact` 的頁內錨點。若有 `href` 且省略 `linkLabel`，連結文字會顯示「查看詳情」。
+輪播的每一筆 `items` 設定可以只放圖片，也可以加入圖片下方的小標、描述及連結。有 `href` 時，整張圖文卡片可點擊，連結文字旁會顯示右箭頭。`href` 接受 HTTPS 網址、例如 `/gym` 的站內路徑，或例如 `#contact` 的頁內錨點。若省略 `linkLabel`，連結文字會顯示「查看詳情」。
+
+如要建立簡單子頁，將 `href` 填成 `/{storeSlug}/services/{itemSlug}`，其中 `itemSlug` 可填如 `apricot-bouquet` 的英文識別名稱。子頁主標取自同一筆卡片的 `title`，例如「暖杏花束子頁面」。
 
 ```json
 {
   "image": { "src": "/images/florist-bouquet.svg", "alt": "暖杏色花束" },
   "title": "暖杏花束",
   "description": "以杏色花材搭配柔粉。",
-  "href": "#contact",
-  "linkLabel": "洽詢暖杏花束"
+  "href": "/florist/services/apricot-bouquet",
+  "linkLabel": "了解更多"
 }
 ```
 
-導覽列依 `services` 的順序與 `navLabel` 建立連結，省略標籤時用 `title`。點擊服務或聯絡連結會平滑捲動。瀏覽器若設定減少動態效果，會直接定位。
+導覽列固定在視窗頂端，依 `services` 的順序與 `navLabel` 建立連結，省略標籤時用 `title`。1024px 起直接顯示連結，較窄時用漢堡按鈕展開。選取連結或按 Escape 後收合。點擊服務或聯絡連結會平滑捲動，瀏覽器若設定減少動態效果則直接定位。
 
 ## 調整區塊配色與字型
 
-在任一服務區塊加入 `"colors": { "background": "primary-100", "title": "primary-900", "description": "neutral-700" }`。可用 `primary`、`secondary`、`tertiary`、`neutral` 的 100 至 900 色階，以及 `black`、`white`。500 為原品牌色。省略背景使用白色。指定文字對比低於 4.5:1 時，會改用對比較高的黑或白。
+在任一服務區塊加入 `"colors": { "background": "primary-100", "title": "primary-900", "description": "neutral-700" }`。可用 `primary`、`secondary`、`tertiary`、`neutral` 的 100 至 900 色階，以及 `black`、`white`。500 為原品牌色。預設背景為白色，服務標題採 `primary-900`。標題與描述對比低於 4.5:1 時，會改用對比較高的黑或白。
 
 在 `theme.font.family` 填 Google Fonts 網站上顯示的家族名稱，例如 `Playfair Display`，並依家族選擇 `category` 為 `serif` 或 `sans-serif`。缺少中文字形、找不到字型或網路載入失敗時，對應分類的繁體中文系統字型會接替。刪除 `family` 可只用系統字型。驗證時可用瀏覽器開發工具檢查渲染字型，或封鎖 `fonts.googleapis.com`／`fonts.gstatic.com` 後重新載入。
 

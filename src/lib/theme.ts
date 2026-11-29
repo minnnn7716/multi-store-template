@@ -45,10 +45,12 @@ export function readableText(background: string, requested?: string): string {
 
 export function serviceStyle(palette: Palette, colors: Service["colors"]): CSSProperties {
   const background = palette[colors?.background ?? "white"];
+  const linkHover = palette[foreground(background) === "#000000" ? "primary-800" : "primary-200"];
   return {
     "--service-background": background,
-    "--service-title": readableText(background, colors?.title && palette[colors.title]),
+    "--service-title": readableText(background, palette[colors?.title ?? "primary-900"]),
     "--service-description": readableText(background, colors?.description && palette[colors.description]),
+    "--service-link-hover": readableText(background, linkHover),
   } as CSSProperties;
 }
 
@@ -64,11 +66,16 @@ export function fontStylesheet(family?: string): string | undefined {
 export function themeStyle(theme: Theme, palette: Palette): CSSProperties {
   const family = theme.font.family?.trim();
   const fallback = systemFont(theme.font.category);
+  const headingOnBrand = (background: string) => foreground(background) === "#000000"
+    ? readableText(background, palette["primary-900"])
+    : "#ffffff";
   return {
     ...Object.fromEntries(Object.entries(palette).map(([token, value]) => [`--store-${token}`, value])),
     "--brand-primary": theme.primary, "--brand-on-primary": foreground(theme.primary),
     "--brand-secondary": theme.secondary, "--brand-on-secondary": foreground(theme.secondary),
     "--brand-tertiary": theme.tertiary, "--brand-on-tertiary": foreground(theme.tertiary),
+    "--brand-heading-on-primary": headingOnBrand(theme.primary),
+    "--brand-heading-on-secondary": headingOnBrand(theme.secondary),
     "--brand-on-primary-700": foreground(palette["primary-700"]),
     fontFamily: family ? `${JSON.stringify(family)}, ${fallback}` : fallback,
   } as CSSProperties;

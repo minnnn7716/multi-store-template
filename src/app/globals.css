@@ -5,6 +5,8 @@
   --color-brand-on-primary: var(--brand-on-primary);
   --color-brand-secondary: var(--brand-secondary);
   --color-brand-on-secondary: var(--brand-on-secondary);
+  --color-brand-heading-on-primary: var(--brand-heading-on-primary);
+  --color-brand-heading-on-secondary: var(--brand-heading-on-secondary);
   --color-brand-tertiary: var(--brand-tertiary);
   --color-brand-on-tertiary: var(--brand-on-tertiary);
   --color-brand-primary-700: var(--store-primary-700);
@@ -12,9 +14,16 @@
   --color-service-background: var(--service-background);
   --color-service-title: var(--service-title);
   --color-service-description: var(--service-description);
+  --color-service-link-hover: var(--service-link-hover);
 }
 
 :root { color-scheme: light; }
+[data-store] { --store-nav-height: 4rem; }
+@media (min-width: 64rem) {
+  [data-store] { --store-nav-height: 5rem; }
+}
+[data-store] main [id] { scroll-margin-top: var(--store-nav-height); }
+[data-store] [data-hero-layout] { height: calc(100svh - var(--store-nav-height)); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }

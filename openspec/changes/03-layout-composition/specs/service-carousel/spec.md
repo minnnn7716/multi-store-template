@@ -33,19 +33,36 @@
 - **THEN** 同時顯示三項，沒有前後控制或重複項目
 
 ### Requirement: Responsive multiple items layout
-(48rem) 起左側 SHALL 顯示區塊標題、描述與下方控制，右側顯示輪播。輪播於 (64rem) 起同時顯示最多三張，於 (48rem) 至 (64rem) 前顯示最多兩張。窄螢幕 SHALL 將標題及控制放在輪播上方，顯示一張。
+(48rem) 起左側 SHALL 與右側輪播等高，區塊標題和描述在上，張數與控制在左欄下端。雙欄時圖片 SHALL 不高於 `46svh`。輪播於 (64rem) 起同時顯示最多三張，於 (48rem) 至 (64rem) 前顯示最多兩張。窄螢幕 SHALL 將標題及控制放在輪播上方，顯示一張。
 
 #### Scenario: Compare responsive carousel layouts
 - **WHEN** 有四張卡片，分別以 1280px、900px 與 375px 寬度瀏覽
 - **THEN** 分別同時可見三張、兩張和一張，且控制在標題和描述之後
-- **AND** 桌機和平板的圖片在標題右側，手機圖片在控制下方
+- **AND** 桌機和平板的圖片在標題右側，張數與控制靠左欄底部；手機圖片在控制下方
 
 ### Requirement: Optional slide text and link
-每個項目 SHALL 有 `image`，可各自設定 `title`、`description`、`href` 與 `linkLabel`。所提供的內容 SHALL 分別顯示於各自圖片下方。連結接受 HTTPS 網址、站內絕對路徑及頁內錨點。有效 `href` 沒有 `linkLabel` 時，顯示「查看詳情」。
+每個項目 SHALL 有 `image`，可各自設定 `title`、`description`、`href` 與 `linkLabel`。所提供的文字 SHALL 顯示於各自圖片下方。有 `href` 的卡片 SHALL 以同一個連結涵蓋整張圖文，接受 HTTPS 網址、站內絕對路徑及頁內錨點。有效 `href` 沒有 `linkLabel` 時，顯示「查看詳情」。滑鼠移入連結時圖片 SHALL 在固定尺寸的裁切框內輕微放大，文字變色。訪客啟用減少動態效果時 SHALL 停用圖片縮放。
 
 #### Scenario: Render independently configured slide content
 - **WHEN** 一張卡片含小標、描述和連結，另一張只提供圖片
 - **THEN** 第一張圖片下方顯示對應三項內容，連結使用 JSON 值，第二張只有圖片
+- **AND** 「暖杏花束」顯示「了解更多」和向右箭頭圖示，連結的可存取名稱包含卡片標題
+
+#### Scenario: Hover and activate the whole card
+- **WHEN** 訪客移入有 `href` 的圖片或文字區域
+- **THEN** 兩者皆可點擊同一連結，圖片在框內放大且卡片尺寸不變，文字顏色改變
+- **AND** 沒有 `href` 的卡片不提供連結與滑入效果
+
+### Requirement: Dynamic slide detail page
+以 `/{storeSlug}/services/{itemSlug}` 作為 `href` 時，子頁 SHALL 從該店設定中查找連結完全相符的輪播卡片，並以卡片小標加「子頁面」作為頁面主標。省略小標時依序用圖片替代文字與服務區塊標題。
+
+#### Scenario: Open and reload a configured detail page
+- **WHEN** 訪客點擊「暖杏花束」卡片，或直接開啟 `/florist/services/apricot-bouquet`
+- **THEN** 顯示主標「暖杏花束子頁面」
+
+#### Scenario: Unknown detail path
+- **WHEN** 路徑找不到對應店家或輪播卡片
+- **THEN** 回傳 404
 
 ### Requirement: Accessible carousel controls
 前後控制 SHALL 有可讀名稱、可見焦點，並可使用鍵盤 Tab 到達及 Enter 或 Space 啟動。切換後焦點 SHALL 保留在操作的控制上，且不可見卡片中的連結不得進入 Tab 順序。

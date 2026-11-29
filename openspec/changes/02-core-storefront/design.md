@@ -14,9 +14,11 @@
 
 ### 1. 以 Server Components 組合共用區塊
 
-預定 `src/components/store/` 包含 StorePage、Navbar、Hero、Services、Contact、Footer，依 layout 交給版型元件。頁面、設定讀取與 metadata 留在伺服器端；核心導覽採可換行的連結列，不引入尚無需求的漢堡選單狀態。與全頁 Client Component 相比，可減少資料載入重複與瀏覽器互動程式。
+頁面、設定讀取與 metadata 留在伺服器端。Navbar 使用小型 Client Component 管理手機選單狀態，接收店名和連結清單。桌機與手機共用同一組連結。
 
-Navbar 從同一 services 陣列建立 `#service-<id>`，聯絡使用保留的 `#contact`，避免使用者 ID 和固定錨點衝突。若導覽採 sticky，區塊須預留 scroll margin；無論具體視覺方式，定位後標題可見。卡片欄數使用固定類別映射，不插值拼字串。
+Navbar 從同一 services 陣列建立 `#service-<id>`，聯絡使用保留的 `#contact`。導覽列以 `position: fixed` 固定頂端，Navbar 高度、主內容上方留白與錨點捲動偏移共用 CSS 變數。卡片欄數使用固定類別映射。
+
+低於 1024px 預設收合連結，以具 `aria-expanded` 與 `aria-controls` 的按鈕開關。展開的選單可在可用視窗內捲動。選取連結時收合，按 Escape 時收合並把焦點移回按鈕。
 
 頁內錨點保留原生連結及 URL hash。以根元素 CSS 設定平滑捲動，並依 `prefers-reduced-motion` 改用立即定位。
 

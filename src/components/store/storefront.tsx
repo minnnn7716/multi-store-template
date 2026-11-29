@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { Store, Hero, Service, Contact, ContactItem } from "@/lib/stores/store-schema";
 import { fontStylesheet, serviceStyle, storePalette, themeStyle } from "@/lib/theme";
 import Carousel from "./carousel";
+import Navbar from "./navbar";
 
 const columns = { 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-4" } as const;
 
@@ -9,21 +9,21 @@ export function HeroBlock({ hero }: { hero: Hero }) {
   if (hero.layout === "image-only") {
     return <section data-hero-layout={hero.layout} aria-labelledby="page-title">
       <h1 id="page-title" className="sr-only">{hero.title}</h1>
-      <img src={hero.image.src} alt={hero.image.alt} className="h-[clamp(22rem,50vw,40rem)] w-full object-cover" fetchPriority="high" />
+      <img src={hero.image.src} alt={hero.image.alt} className="h-full w-full object-cover" fetchPriority="high" />
     </section>;
   }
 
   const split = hero.layout === "image-split";
   return <section data-hero-layout={hero.layout} aria-labelledby="page-title" className={split
-    ? "grid bg-brand-primary text-brand-on-primary md:grid-cols-2"
-    : "relative flex min-h-[34rem] items-end bg-brand-secondary p-5 sm:min-h-[40rem] sm:p-12"}>
+    ? "grid grid-rows-2 bg-brand-primary text-brand-on-primary md:grid-cols-2 md:grid-rows-1"
+    : "relative flex items-end bg-brand-secondary p-5 sm:p-12"}>
     <img src={hero.image.src} alt={hero.image.alt} fetchPriority="high" className={split
-      ? "h-full min-h-72 w-full object-cover"
+      ? "h-full min-h-0 w-full object-cover"
       : "absolute inset-0 h-full w-full object-cover"} />
     <div className={split
-      ? "self-center p-7 sm:p-12"
-      : "relative max-w-xl rounded-xl bg-brand-primary p-7 text-brand-on-primary sm:p-10"}>
-      <h1 id="page-title" className="text-4xl leading-tight font-bold sm:text-5xl">{hero.title}</h1>
+      ? "max-h-full self-center overflow-y-auto p-7 sm:p-12"
+      : "relative max-h-full max-w-xl overflow-y-auto rounded-xl bg-brand-primary p-7 text-brand-on-primary sm:p-10"}>
+      <h1 id="page-title" className="text-4xl leading-tight font-bold text-brand-heading-on-primary sm:text-5xl">{hero.title}</h1>
       <p className="mt-5 text-lg leading-relaxed">{hero.description}</p>
       <a href="#store-services" className="mt-7 inline-block rounded-md bg-brand-tertiary px-5 py-3 font-semibold text-brand-on-tertiary">查看服務</a>
     </div>
@@ -36,7 +36,7 @@ function ServiceBlock({ service, palette }: { service: Service; palette: ReturnT
   const spacing = carousel
     ? "py-12 md:flex md:h-svh md:flex-col md:overflow-y-auto md:py-[clamp(1rem,4svh,3rem)]"
     : "py-12 sm:py-20";
-  return <section id={`service-${service.id}`} data-service data-service-layout={service.layout} style={serviceStyle(palette, service.colors)} className={`scroll-mt-6 bg-service-background text-service-description ${spacing}`} aria-labelledby={`heading-${service.id}`} tabIndex={carousel ? 0 : undefined}>
+  return <section id={`service-${service.id}`} data-service data-service-layout={service.layout} style={serviceStyle(palette, service.colors)} className={`bg-service-background text-service-description ${spacing}`} aria-labelledby={`heading-${service.id}`} tabIndex={carousel ? 0 : -1}>
     {service.layout === "carousel" ? (
       <Carousel key={JSON.stringify(service.items)} id={service.id} title={service.title} description={service.description} items={service.items} />
     ) : (
@@ -69,12 +69,12 @@ function ContactIcon({ type }: { type: ContactItem["type"] }) {
 
 export function ContactBlock({ contact }: { contact: Contact }) {
   const overlay = contact.layout === "image-overlay";
-  return <section id="contact" data-contact-layout={contact.layout} className="relative scroll-mt-6 bg-brand-secondary text-brand-on-secondary" aria-labelledby="contact-heading">
+  return <section id="contact" data-contact-layout={contact.layout} className="relative bg-brand-secondary text-brand-on-secondary" aria-labelledby="contact-heading" tabIndex={-1}>
     <div className={overlay ? "mx-auto flex max-w-7xl justify-end px-5 py-12 sm:px-10 sm:py-20" : "mx-auto grid max-w-7xl md:grid-cols-2"}>
       <img src={contact.image.src} alt={contact.image.alt} loading="lazy" className={overlay
         ? "absolute inset-0 h-full w-full object-cover"
         : "h-full max-h-[36rem] min-h-72 w-full object-cover"} />
-      <div className={overlay ? "relative w-full max-w-xl rounded-xl bg-brand-secondary p-7 sm:p-10" : "px-6 py-12 sm:p-12 lg:p-16"}><h2 id="contact-heading" className="text-3xl font-bold">聯絡我們</h2>
+      <div className={overlay ? "relative w-full max-w-xl rounded-xl bg-brand-secondary p-7 sm:p-10" : "px-6 py-12 sm:p-12 lg:p-16"}><h2 id="contact-heading" className="text-3xl font-bold text-brand-heading-on-secondary">聯絡我們</h2>
         <ul className="mt-7 space-y-5">{contact.items.map((item, index) => {
           const href = item.type === "phone" ? `tel:${item.value.replace(/[^\d+]/g, "")}` : item.type === "email" ? `mailto:${item.value}` : item.href;
           return <li key={index} className="flex items-start gap-3"><ContactIcon type={item.type} />{href ? <a href={href} className="break-all underline underline-offset-4">{item.value}</a> : <span>{item.value}</span>}</li>;
@@ -91,14 +91,8 @@ export default function Storefront({ store }: { store: Store }) {
   const stylesheet = fontStylesheet(store.theme.font.family);
   return <div data-store={store.storeSlug} style={themeStyle(store.theme, palette)} className="min-h-screen bg-white text-slate-950">
     {stylesheet && <link rel="stylesheet" href={stylesheet} />}
-    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-6 sm:px-10">
-      <Link href={`/${store.storeSlug}`} className="text-2xl font-bold">{store.name}</Link>
-      <nav aria-label="店家導覽" className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
-        {store.services.map(service => <a key={service.id} href={`#service-${service.id}`} className="underline-offset-4 hover:underline">{service.navLabel ?? service.title}</a>)}
-        <a href="#contact" className="underline-offset-4 hover:underline">聯絡資訊</a><Link href="/" className="underline underline-offset-4">所有店家</Link>
-      </nav>
-    </div></header>
-    <main><HeroBlock hero={store.hero} /><div id="store-services">{store.services.map(service => <ServiceBlock key={service.id} service={service} palette={palette} />)}</div><ContactBlock contact={store.contact} /></main>
+    <Navbar name={store.name} slug={store.storeSlug} services={store.services.map(service => ({ id: service.id, label: service.navLabel ?? service.title }))} />
+    <main className="pt-[var(--store-nav-height)]"><HeroBlock hero={store.hero} /><div id="store-services">{store.services.map(service => <ServiceBlock key={service.id} service={service} palette={palette} />)}</div><ContactBlock contact={store.contact} /></main>
     <footer className="bg-brand-primary text-brand-on-primary"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 sm:px-10"><p className="font-bold">{store.name}</p><p className="text-sm leading-relaxed">{store.footer.text}</p></div></footer>
   </div>;
 }

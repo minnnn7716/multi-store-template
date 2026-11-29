@@ -26,7 +26,12 @@
 
 #### Scenario: Use default colors
 - **WHEN** 省略服務區塊的顏色設定
-- **THEN** 區塊使用預設背景與可讀前景，標題及描述對實際背景皆至少 4.5:1
+- **THEN** 區塊使用白底，標題採用 `primary-900`，標題及描述對實際背景皆至少 4.5:1
+
+#### Scenario: Use a brand heading on a solid background
+- **WHEN** 未指定的服務大標或原本使用黑字的主視覺與聯絡大標，在其底色上使用 `primary-900` 可達 4.5:1
+- **THEN** 大標使用店家深主色
+- **AND** 若對比不足，使用符合對比要求的黑或白
 
 ### Requirement: Correct insufficient text contrast
 手動指定的標題或描述色若與實際背景對比低於 4.5:1，系統 SHALL 改用黑白中對比較高者；已通過門檻的指定文字色 SHALL 保留。

@@ -53,8 +53,7 @@
     "items": [
       { "type": "phone", "value": "02-0000-1000" },
       { "type": "email", "value": "florist@example.com" },
-      { "type": "address", "value": "示範市花園路 10 號" },
-      { "type": "line", "value": "花日花藝模擬預約", "href": "https://example.com/florist-line" }
+      { "type": "address", "value": "示範市花園路 10 號" }
     ],
     "hours": [
       { "label": "週一至週五", "value": "10:00–19:00" },

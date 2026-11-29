@@ -9,6 +9,10 @@
 ### Requirement: Shared page composition
 店家頁面 SHALL 依序呈現 Navbar、單一主視覺、服務陣列、聯絡資訊與營業時間、Footer；內容由對應設定提供，不以店名或 slug 撰寫專用內容分支。
 
+#### Scenario: Fit the storefront hero below the navigation
+- **WHEN** 在手機或桌機開啟任一主視覺版型
+- **THEN** 橫幅高度等於 `100svh` 減去固定導覽列高度
+
 #### Scenario: Render the two core examples
 - **WHEN** 開啟花店與健身房頁面
 - **THEN** 每頁依上述順序呈現對應店家的文字、圖片與頁尾文字
@@ -50,8 +54,20 @@ Navbar SHALL 顯示店名、依服務陣列順序產生頁內連結，文字使�
 
 #### Scenario: Scroll smoothly to an anchor
 - **WHEN** 訪客點擊服務或聯絡的頁內連結
-- **THEN** 網址保留錨點，頁面平滑捲動，結束後可見對應標題
+- **THEN** 網址保留錨點，頁面平滑捲動，結束後目標區塊頂端貼齊固定導覽列底部，且可見對應標題
 - **AND** 瀏覽器偏好減少動態效果時直接定位到同一標題
+
+### Requirement: Fixed navigation and mobile menu
+Navbar SHALL 固定在視窗頂端。1024px 起直接顯示連結，較窄時以預設收合的漢堡按鈕控制。選單 SHALL 支援鍵盤開關，選取連結後收合，並保留目標區塊標題的可見性。
+
+#### Scenario: Keep navigation visible when scrolling
+- **WHEN** 以 1280px 或 375px 寬度捲動店家頁面
+- **THEN** Navbar 仍位於視窗頂端，頁面初始內容與錨點標題均未被遮住
+
+#### Scenario: Open and close a mobile menu with the keyboard
+- **WHEN** 以 375px 寬度用 Enter 開啟漢堡選單
+- **THEN** 可以 Tab 到導覽連結，按 Escape 收合後焦點回到按鈕
+- **AND** 選取頁內連結也會收合，網址保留錨點且目標標題可見
 
 ### Requirement: Contact links and opening hours
 聯絡區塊 SHALL 依 `type` 顯示內建圖示及文字，電話使用 `tel:`、Email 使用 `mailto:`，LINE 使用設定連結，地址有地圖連結時可開啟，否則顯示文字；營業時間依設定呈現並支援休息日。
