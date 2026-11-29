@@ -1,0 +1,109 @@
+{
+  "$schema": "../../schemas/store.schema.json",
+  "name": "動能訓練所",
+  "storeSlug": "gym",
+  "selection": {
+    "backgroundImage": {
+      "src": "/images/gym-selection.svg",
+      "alt": ""
+    }
+  },
+  "seo": {
+    "title": "動能訓練所｜開始你的訓練計畫",
+    "description": "提供私人教練、團體訓練與體能評估的虛構健身房。"
+  },
+  "theme": {
+    "primary": "#183B47",
+    "secondary": "#C65C32",
+    "tertiary": "#B6CC54",
+    "font": {
+      "category": "sans-serif"
+    }
+  },
+  "hero": {
+    "layout": "image-split",
+    "title": "從今天開始，累積你的力量",
+    "description": "依自己的步調，建立長久的運動習慣。",
+    "image": {
+      "src": "/images/gym-hero.svg",
+      "alt": "明亮的重量訓練空間"
+    }
+  },
+  "services": [
+    {
+      "id": "training-services",
+      "navLabel": "訓練方案",
+      "title": "找到適合自己的訓練",
+      "description": "從入門到進階，由教練陪你設定目標。",
+      "layout": "card-grid",
+      "items": [
+        {
+          "name": "私人教練",
+          "description": "依體能與目標安排個人訓練。",
+          "image": {
+            "src": "/images/gym-coaching.svg",
+            "alt": "教練指導重量訓練動作"
+          }
+        },
+        {
+          "name": "團體訓練",
+          "description": "與夥伴一起建立規律運動習慣。"
+        },
+        {
+          "name": "體能評估",
+          "description": "認識目前的活動能力與訓練方向。"
+        }
+      ]
+    },
+    {
+      "id": "training-space",
+      "layout": "image-split",
+      "title": "重量訓練空間",
+      "navLabel": "訓練空間",
+      "description": "由教練帶你熟悉訓練架與器材，依自己的步調開始。",
+      "image": { "src": "/images/gym-contact.svg", "alt": "健身房槓鈴與訓練椅插圖" }
+    },
+    {
+      "id": "first-visit",
+      "layout": "text-only",
+      "title": "第一次到店？",
+      "description": "帶上運動鞋與飲水，預留時間跟教練談談你的訓練目標。",
+      "colors": { "background": "neutral-900", "title": "tertiary-300", "description": "white" }
+    }
+  ],
+  "contact": {
+    "layout": "image-overlay",
+    "image": {
+      "src": "/images/gym-contact.svg",
+      "alt": "健身房接待區"
+    },
+    "items": [
+      {
+        "type": "phone",
+        "value": "02-0000-2000"
+      },
+      {
+        "type": "email",
+        "value": "gym@example.com"
+      },
+      {
+        "type": "address",
+        "value": "示範市活力路 20 號",
+        "href": "https://example.com/gym-map"
+      }
+    ],
+    "hours": [
+      {
+        "label": "週一至週五",
+        "value": "07:00–22:00"
+      },
+      {
+        "label": "週六與週日",
+        "value": "09:00–20:00"
+      }
+    ]
+  },
+  "footer": {
+    "text": "每一次練習都是進步。本網站為面試展示。"
+  }
+}

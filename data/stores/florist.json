@@ -1,0 +1,136 @@
+{
+  "$schema": "../../schemas/store.schema.json",
+  "name": "花日花藝",
+  "storeSlug": "florist",
+  "selection": {
+    "backgroundImage": {
+      "src": "/images/florist-selection.svg",
+      "alt": ""
+    }
+  },
+  "seo": {
+    "title": "花日花藝｜花束與花藝課程",
+    "description": "提供日常花束、活動花藝與入門花藝課程的虛構花店。"
+  },
+  "theme": {
+    "primary": "#805A64",
+    "secondary": "#637861",
+    "tertiary": "#D8BC98",
+    "font": {
+      "category": "serif",
+      "family": "Chiron GoRound TC"
+    }
+  },
+  "hero": {
+    "layout": "image-overlay",
+    "title": "讓花走進你的日常",
+    "description": "用一束花，記下值得珍惜的時刻。",
+    "image": {
+      "src": "/images/florist-hero.svg",
+      "alt": "桌面上的季節花束"
+    }
+  },
+  "services": [
+    {
+      "id": "flower-services",
+      "navLabel": "花藝服務",
+      "title": "為每個時刻挑選花朵",
+      "description": "從日常到紀念日，找到合適的花藝。",
+      "layout": "card-grid",
+      "columns": 3,
+      "items": [
+        {
+          "name": "季節花束",
+          "description": "依當季花材搭配專屬色調。",
+          "image": {
+            "src": "/images/florist-bouquet.svg",
+            "alt": "粉色系季節花束"
+          }
+        },
+        {
+          "name": "活動花藝",
+          "description": "為小型聚會準備桌花與空間花藝。"
+        },
+        {
+          "name": "花藝課程",
+          "description": "適合初學者的花束與插花體驗。"
+        }
+      ]
+    },
+    {
+      "id": "weddings",
+      "layout": "image-split",
+      "title": "為聚會準備的花藝",
+      "navLabel": "活動花藝",
+      "description": "從主桌到迎賓區，選用當季花材為小型聚會布置。",
+      "colors": { "background": "primary-100", "title": "primary-900", "description": "neutral-700" },
+      "image": { "src": "/images/florist-contact.svg", "alt": "瓶中粉色花束" }
+    },
+    {
+      "id": "seasonal-gallery",
+      "layout": "carousel",
+      "title": "本季花藝",
+      "description": "從柔和杏色到春日粉綠，看看當季花材如何搭配。",
+      "items": [
+        {
+          "image": { "src": "/images/florist-bouquet.svg", "alt": "暖色背景中的花束插圖" },
+          "title": "暖杏花束",
+          "description": "以杏色花材搭配柔粉，適合日常送禮。",
+          "href": "/florist/services/apricot-bouquet",
+          "linkLabel": "了解更多"
+        },
+        {
+          "image": { "src": "/images/florist-hero.svg", "alt": "淡綠背景中的花束插圖" },
+          "title": "春日花束",
+          "description": "以淡綠葉材襯托粉紅花朵。"
+        },
+        {
+          "image": { "src": "/images/florist-selection.svg", "alt": "淺粉背景中的花束插圖" }
+        },
+        {
+          "image": { "src": "/images/florist-contact.svg", "alt": "瓶中的粉色花束插圖" },
+          "title": "花瓶小景",
+          "href": "#service-weddings"
+        }
+      ]
+    }
+  ],
+  "contact": {
+    "layout": "image-split",
+    "image": {
+      "src": "/images/florist-contact.svg",
+      "alt": "花店入口與展示架"
+    },
+    "items": [
+      {
+        "type": "phone",
+        "value": "02-0000-1000"
+      },
+      {
+        "type": "email",
+        "value": "florist@example.com"
+      },
+      {
+        "type": "address",
+        "value": "示範市花園路 10 號"
+      }
+    ],
+    "hours": [
+      {
+        "label": "週一至週五",
+        "value": "10:00–19:00"
+      },
+      {
+        "label": "週六",
+        "value": "11:00–18:00"
+      },
+      {
+        "label": "週日",
+        "value": "休息"
+      }
+    ]
+  },
+  "footer": {
+    "text": "花藝與生活相伴。本網站為面試展示。"
+  }
+}
