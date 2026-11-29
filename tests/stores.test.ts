@@ -20,6 +20,7 @@ test("不合法的設定會回報檔名與欄位", () => {
     ["theme.primary", (data: typeof original) => { data.theme.primary = "#123"; }],
     ["theme.font.category", (data: typeof original) => { data.theme.font.category = "script"; }],
     ["services[0].columns", (data: typeof original) => { data.services[0].columns = 5; }],
+    ["services[0].colors.background", (data: typeof original) => { data.services[0].colors = { background: "primary-950" }; }],
     ["contact.items[0].type", (data: typeof original) => { data.contact.items[0].type = "fax"; }],
   ] as const) {
     const data = structuredClone(original);

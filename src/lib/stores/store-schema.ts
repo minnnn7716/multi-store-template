@@ -1,4 +1,5 @@
 import type { FromSchema, JSONSchema } from "json-schema-to-ts";
+import { colorTokens } from "../color-tokens";
 
 const object = <const P extends Record<string, JSONSchema>, const R extends readonly (keyof P & string)[]>(properties: P, required: R) =>
   ({ type: "object", properties, required, additionalProperties: false }) as const;
@@ -17,7 +18,9 @@ const hero = { oneOf: [
   object({ layout: { const: "image-split" }, title: text, description: text, image }, ["layout", "title", "description", "image"]),
 ] } as const;
 
-const serviceFields = { id: identifier, title: text, description: text, navLabel: text };
+const color = { type: "string", enum: colorTokens } as const;
+const colors = object({ background: color, title: color, description: color }, []);
+const serviceFields = { id: identifier, title: text, description: text, navLabel: text, colors };
 const requiredServiceFields = ["id", "title", "description", "layout"] as const;
 const slide = object({ image, title: text, description: text }, ["image"]);
 const service = { oneOf: [
@@ -58,7 +61,7 @@ export const storeSchema = {
       tertiary: { type: "string", pattern: "^#[0-9a-fA-F]{6}$" },
       font: object({
         category: { type: "string", enum: ["serif", "sans-serif"], description: "中文及載入失敗時的備援分類" },
-        family: { ...text, pattern: "^(?!\\s*$)[^:;{}<>\\u0000-\\u001f]+$", examples: ["Noto Sans TC", "Noto Serif TC"], description: "Google Fonts 家族名稱；省略則只用系統字型。第四階段啟用遠端載入。" },
+        family: { ...text, pattern: "^(?!\\s*$)[^:;{}<>/,\"\\\\\\u0000-\\u001f\\u007f]+$", examples: ["Noto Sans TC", "Noto Serif TC"], description: "單一 Google Fonts 家族名稱；省略則只用系統字型。" },
       }, ["category"]),
     }, ["primary", "secondary", "tertiary", "font"]),
     hero,

@@ -19,8 +19,8 @@ export default function Carousel({ items }: { items: Extract<Service, { layout: 
         </figcaption>}
       </figure>
       {items.length > 1 && <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => move(-1)} className="cursor-pointer rounded-md bg-brand-primary px-4 py-2 text-brand-on-primary">上一張</button>
-        <button type="button" onClick={() => move(1)} className="cursor-pointer rounded-md bg-brand-primary px-4 py-2 text-brand-on-primary">下一張</button>
+        <button type="button" onClick={() => move(-1)} className="cursor-pointer rounded-md bg-brand-primary-700 px-4 py-2 text-brand-on-primary-700">上一張</button>
+        <button type="button" onClick={() => move(1)} className="cursor-pointer rounded-md bg-brand-primary-700 px-4 py-2 text-brand-on-primary-700">下一張</button>
         <p role="status" className="text-sm">第 {current + 1} 張，共 {items.length} 張</p>
       </div>}
     </div>

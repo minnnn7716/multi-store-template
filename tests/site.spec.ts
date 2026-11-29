@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { readFile, writeFile, unlink, rename } from "node:fs/promises";
-import { contrast } from "../src/lib/theme";
+import { contrast, fontStylesheet, storePalette } from "../src/lib/theme";
+
+function rgbToHex(rgb: string): string {
+  return "#" + rgb.match(/\d+/g)!.slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("");
+}
 
 test("入口與店家頁在手機／桌機可讀，連結與 404 正確", async ({ page }) => {
   for (const width of [375, 1280]) {
@@ -140,9 +144,8 @@ test("版型矩陣及輪播首尾、鍵盤與單張", async ({ page }) => {
       const panel = el.parentElement!;
       return [getComputedStyle(panel).backgroundColor, getComputedStyle(el).color];
     });
-    const toHex = (rgb: string) => "#" + rgb.match(/\d+/g)!.slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("");
     expect(colors[0]).toMatch(/^rgb\(/);
-    expect(contrast(toHex(colors[0]), toHex(colors[1]))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(rgbToHex(colors[0]), rgbToHex(colors[1]))).toBeGreaterThanOrEqual(4.5);
 
     await page.goto("/florist");
     await expect(page.locator('[data-hero-layout="image-overlay"]')).toBeVisible();
@@ -182,5 +185,90 @@ test("版型矩陣及輪播首尾、鍵盤與單張", async ({ page }) => {
       await expect(page.getByRole("button", { name: "下一張" })).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
+  } finally { await writeFile(filename, original); }
+});
+
+test("色階在頁面生效並修正低對比文字", async ({ page }) => {
+  const filename = "data/stores/florist.json";
+  const original = await readFile(filename, "utf8");
+  const data = JSON.parse(original);
+  const gym = JSON.parse(await readFile("data/stores/gym.json", "utf8"));
+  try {
+    data.theme.primary = "#8a7c66";
+    data.services[0].colors = { background: "white", title: "neutral-100", description: "neutral-700" };
+    data.services[1].colors = { background: "primary-100", title: "primary-900", description: "neutral-800" };
+    await writeFile(filename, JSON.stringify(data));
+    const palette = storePalette(data.theme);
+    await page.goto("/florist", { waitUntil: "domcontentloaded" });
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const first = page.locator("[data-service]").first();
+      expect(rgbToHex(await first.evaluate(el => getComputedStyle(el).backgroundColor))).toBe("#ffffff");
+      expect(rgbToHex(await first.getByRole("heading", { level: 2 }).evaluate(el => getComputedStyle(el).color))).toBe("#000000");
+      expect(rgbToHex(await first.locator("header p").evaluate(el => getComputedStyle(el).color))).toBe(palette["neutral-700"]);
+      const second = page.locator("[data-service]").nth(1);
+      expect(rgbToHex(await second.evaluate(el => getComputedStyle(el).backgroundColor))).toBe(palette["primary-100"]);
+      const [background, foreground] = await page.getByRole("button", { name: "下一張" }).evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color]);
+      expect(rgbToHex(background)).toBe(palette["primary-700"]);
+      expect(contrast(rgbToHex(background), rgbToHex(foreground))).toBeGreaterThanOrEqual(4.5);
+    }
+    await page.goto("/gym");
+    const darkSection = page.locator('[data-service-layout="text-only"]');
+    expect(rgbToHex(await darkSection.evaluate(el => getComputedStyle(el).backgroundColor))).toBe("#171717");
+    expect(rgbToHex(await darkSection.locator("header p").evaluate(el => getComputedStyle(el).color))).toBe("#ffffff");
+    expect((await page.locator("[data-store]").evaluate(el => getComputedStyle(el).getPropertyValue("--store-primary-100"))).trim()).toBe(storePalette(gym.theme)["primary-100"]);
+  } finally { await writeFile(filename, original); }
+});
+
+test("任意 Google Fonts 家族、混合字形與載入失敗備援", async ({ page }) => {
+  const filename = "data/stores/florist.json";
+  const original = await readFile(filename, "utf8");
+  const data = JSON.parse(original);
+  const cssUrl = "https://fonts.googleapis.com/**";
+  const fileUrl = "https://fonts.gstatic.com/**";
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const textSelector = '[data-service-layout="card-grid"] header p';
+  data.services[0].description = "Hello 花藝";
+  try {
+    for (const [family, category] of [["Playfair Display", "serif"], ["Roboto", "sans-serif"]]) {
+      data.theme.font = { family, category };
+      await writeFile(filename, JSON.stringify(data));
+      const stylesheet = page.waitForResponse(response => response.url().startsWith("https://fonts.googleapis.com/css2?") && new URL(response.url()).searchParams.get("family") === family);
+      await page.goto("/florist");
+      expect((await stylesheet).status()).toBe(200);
+      expect(await page.evaluate(async familyName => (await document.fonts.load(`16px ${JSON.stringify(familyName)}`, "Hello")).length, family)).toBeGreaterThan(0);
+      const { root } = await cdp.send("DOM.getDocument");
+      const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: textSelector });
+      const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+      expect(fonts.some(font => font.isCustomFont && font.familyName.includes(family))).toBe(true);
+      expect(fonts.some(font => !font.isCustomFont && font.glyphCount >= 2)).toBe(true);
+      expect(await page.locator(textSelector).evaluate(el => getComputedStyle(el).fontFamily)).toMatch(new RegExp(`, ${category}$`));
+      console.log(`${family} (${category}): ${fonts.map(font => `${font.familyName} (${font.glyphCount} glyphs)`).join(", ")}`);
+    }
+
+    for (const url of [cssUrl, fileUrl]) {
+      await page.route(url, route => route.abort());
+      const blocked = page.waitForEvent("requestfailed", { predicate: request => request.url().startsWith(url.slice(0, -2)) });
+      await page.reload();
+      await blocked;
+      await expect(page.locator(textSelector)).toBeVisible();
+      await expect(page.getByRole("link", { name: "聯絡資訊" })).toBeVisible();
+      await page.unroute(url);
+    }
+
+    data.theme.font.family = "Nonexistent Store Demo Font";
+    await writeFile(filename, JSON.stringify(data));
+    const missingUrl = fontStylesheet(data.theme.font.family)!;
+    await page.goto("/florist?font-check=missing");
+    await expect(page.locator('link[href*="fonts.googleapis.com"]')).toHaveAttribute("href", missingUrl);
+    await expect(page.locator(textSelector)).toHaveText("Hello 花藝");
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: textSelector });
+    expect((await cdp.send("CSS.getPlatformFontsForNode", { nodeId })).fonts.every(font => !font.isCustomFont)).toBe(true);
+
+    await page.goto("/gym");
+    await expect(page.locator('link[href*="fonts.googleapis.com"]')).toHaveCount(0);
   } finally { await writeFile(filename, original); }
 });

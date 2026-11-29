@@ -67,7 +67,8 @@
       "id": "first-visit",
       "layout": "text-only",
       "title": "第一次到店？",
-      "description": "帶上運動鞋與飲水，預留時間跟教練談談你的訓練目標。"
+      "description": "帶上運動鞋與飲水，預留時間跟教練談談你的訓練目標。",
+      "colors": { "background": "neutral-900", "title": "tertiary-300", "description": "white" }
     }
   ],
   "contact": {

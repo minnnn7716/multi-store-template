@@ -7,6 +7,11 @@
   --color-brand-on-secondary: var(--brand-on-secondary);
   --color-brand-tertiary: var(--brand-tertiary);
   --color-brand-on-tertiary: var(--brand-on-tertiary);
+  --color-brand-primary-700: var(--store-primary-700);
+  --color-brand-on-primary-700: var(--brand-on-primary-700);
+  --color-service-background: var(--service-background);
+  --color-service-title: var(--service-title);
+  --color-service-description: var(--service-description);
 }
 
 :root { color-scheme: light; }

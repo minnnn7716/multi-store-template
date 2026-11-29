@@ -17,7 +17,8 @@
     "secondary": "#637861",
     "tertiary": "#D8BC98",
     "font": {
-      "category": "serif"
+      "category": "serif",
+      "family": "Noto Serif TC"
     }
   },
   "hero": {
@@ -62,6 +63,7 @@
       "title": "為聚會準備的花藝",
       "navLabel": "活動花藝",
       "description": "從主桌到迎賓區，選用當季花材為小型聚會布置。",
+      "colors": { "background": "primary-100", "title": "primary-900", "description": "neutral-700" },
       "image": { "src": "/images/florist-contact.svg", "alt": "瓶中粉色花束" }
     },
     {

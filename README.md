@@ -97,6 +97,12 @@ npm run start
 
 例如將花店 `hero.layout` 改成 `image-only`，刪除同層的 `description`，重新載入 `/florist` 即可看到純圖主視覺。花店最後一個服務區塊示範輪播，用上一張／下一張或 Tab 搭配 Enter、Space 操作。首尾雙向循環，只有一張時隱藏控制。
 
+## 調整區塊配色與字型
+
+在任一服務區塊加入 `"colors": { "background": "primary-100", "title": "primary-900", "description": "neutral-700" }`。可用 `primary`、`secondary`、`tertiary`、`neutral` 的 100 至 900 色階，以及 `black`、`white`。500 為原品牌色。省略背景使用白色。指定文字對比低於 4.5:1 時，會改用對比較高的黑或白。
+
+在 `theme.font.family` 填 Google Fonts 網站上顯示的家族名稱，例如 `Playfair Display`，並依家族選擇 `category` 為 `serif` 或 `sans-serif`。缺少中文字形、找不到字型或網路載入失敗時，對應分類的繁體中文系統字型會接替。刪除 `family` 可只用系統字型。驗證時可用瀏覽器開發工具檢查渲染字型，或封鎖 `fonts.googleapis.com`／`fonts.gstatic.com` 後重新載入。
+
 ## AI 使用、人工檢查與耗時
 
 使用 Codex 協助需求整理、OpenSpec 規劃、程式與測試撰寫、本機 SVG 佔位素材及文件。由代理執行的檢查、發現的問題與修正會如實記錄於 `docs/verification.md`；未將代理檢查宣稱為使用者已完成人工驗收。

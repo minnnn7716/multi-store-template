@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Store, Hero, Service, Contact, ContactItem } from "@/lib/stores/store-schema";
-import { themeStyle } from "@/lib/theme";
+import { fontStylesheet, serviceStyle, storePalette, themeStyle } from "@/lib/theme";
 import Carousel from "./carousel";
 
 const columns = { 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-4" } as const;
@@ -30,12 +30,12 @@ export function HeroBlock({ hero }: { hero: Hero }) {
   </section>;
 }
 
-export function ServiceBlock({ service }: { service: Service }) {
+function ServiceBlock({ service, palette }: { service: Service; palette: ReturnType<typeof storePalette> }) {
   const split = service.layout === "image-split";
-  return <section id={`service-${service.id}`} data-service data-service-layout={service.layout} className="scroll-mt-6 py-12 sm:py-20" aria-labelledby={`heading-${service.id}`}>
+  return <section id={`service-${service.id}`} data-service data-service-layout={service.layout} style={serviceStyle(palette, service.colors)} className="scroll-mt-6 bg-service-background py-12 text-service-description sm:py-20" aria-labelledby={`heading-${service.id}`}>
     <div className={split ? "mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-10 md:grid-cols-2" : "mx-auto max-w-6xl px-5 sm:px-10"}>
       <header className={split || service.layout === "text-only" ? "max-w-2xl" : "mb-9 max-w-2xl"}>
-        <h2 id={`heading-${service.id}`} className="text-3xl leading-snug font-bold sm:text-4xl">{service.title}</h2>
+        <h2 id={`heading-${service.id}`} className="text-3xl leading-snug font-bold text-service-title sm:text-4xl">{service.title}</h2>
         <p className="mt-4 text-lg leading-relaxed">{service.description}</p>
       </header>
       {service.layout === "image-split" && <img src={service.image.src} alt={service.image.alt} loading="lazy" className="aspect-[3/2] w-full rounded-xl object-cover" />}
@@ -80,7 +80,10 @@ export function ContactBlock({ contact }: { contact: Contact }) {
 }
 
 export default function Storefront({ store }: { store: Store }) {
-  return <div data-store={store.storeSlug} style={themeStyle(store.theme)} className="min-h-screen bg-white text-slate-950">
+  const palette = storePalette(store.theme);
+  const stylesheet = fontStylesheet(store.theme.font.family);
+  return <div data-store={store.storeSlug} style={themeStyle(store.theme, palette)} className="min-h-screen bg-white text-slate-950">
+    {stylesheet && <link rel="stylesheet" href={stylesheet} />}
     <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-6 sm:px-10">
       <Link href={`/${store.storeSlug}`} className="text-2xl font-bold">{store.name}</Link>
       <nav aria-label="店家導覽" className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
@@ -88,7 +91,7 @@ export default function Storefront({ store }: { store: Store }) {
         <a href="#contact" className="underline-offset-4 hover:underline">聯絡資訊</a><Link href="/" className="underline underline-offset-4">所有店家</Link>
       </nav>
     </div></header>
-    <main><HeroBlock hero={store.hero} /><div id="store-services">{store.services.map(service => <ServiceBlock key={service.id} service={service} />)}</div><ContactBlock contact={store.contact} /></main>
+    <main><HeroBlock hero={store.hero} /><div id="store-services">{store.services.map(service => <ServiceBlock key={service.id} service={service} palette={palette} />)}</div><ContactBlock contact={store.contact} /></main>
     <footer className="bg-brand-primary text-brand-on-primary"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 sm:px-10"><p className="font-bold">{store.name}</p><p className="text-sm leading-relaxed">{store.footer.text}</p></div></footer>
   </div>;
 }
