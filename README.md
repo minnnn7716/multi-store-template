@@ -38,7 +38,8 @@ npm run start
 | `schemas/store.schema.json` | 從契約生成，供 VS Code 使用，不手動維護 |
 | `scripts/` | Schema 生成／檢查、店家檢查 |
 | `tests/` | 設定、路由與互動的驗證 |
-| `openspec/changes/` | 五階段 Proposal、Specs、Design、Tasks |
+| `openspec/specs/` | 目前版本的 OpenSpec 主規格 |
+| `openspec/changes/archive/` | 五階段歸檔，包含 Proposal、Specs、Design 與 Tasks |
 | `docs/verification.md` | 實際檢查、修正與提交紀錄 |
 
 `/` 依 JSON 筆數顯示選項，每家選項有自己的背景。無效 slug 回傳 404。新增店家不維護第二份路由或 import 清單。

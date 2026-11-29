@@ -1,6 +1,6 @@
 # 店家網站規格規劃總覽
 
-本文件串聯原始面試題、專案需求與 OpenSpec 變更。使用者已指示開始實作，進度以各變更 Tasks 及 [實際驗證紀錄](verification.md) 為準。OpenSpec 的 artifact done 只代表規劃文件存在，不代表功能或驗收通過。
+本文件串聯原始面試題、專案需求與 OpenSpec 變更。五個階段已歸檔，目前的功能行為以 [OpenSpec 主規格](../openspec/specs/) 為準。各階段的檢查結果見 [實際驗證紀錄](verification.md)。
 
 ## 範圍與來源
 
@@ -30,11 +30,11 @@
 
 | 階段／變更 | 規格能力 | 通過門檻 |
 | --- | --- | --- |
-| [01-store-foundation](../openspec/changes/01-store-foundation/proposal.md) | store-configuration、store-discovery | 範例／指南先交付；設定及 Schema 檢查、型別與建置、入口及最小頁面、未知 404、增減店家與錯誤資料診斷 |
-| [02-core-storefront](../openspec/changes/02-core-storefront/proposal.md) | core-storefront、store-branding、store-seo | 兩店核心頁面；375px／1280px、至少三卡、聯絡導覽、4.5:1、SEO；README 涵蓋原題，形成核心可交付版本 |
-| [03-layout-composition](../openspec/changes/03-layout-composition/proposal.md) | layout-variants、service-carousel | 所有 layout 與雙向輪播、單張控制、鍵盤、兩店各三區塊；契約與核心回歸 |
-| [04-theme-typography](../openspec/changes/04-theme-typography/proposal.md) | theme-palette、google-fonts | 確定性色階、所有選色與對比修正、JSON 新增家族、中文缺字及遠端失敗備援、正式建置樣式 |
-| [05-delivery-verification](../openspec/changes/05-delivery-verification/proposal.md) | 引用前四階段，無新增功能規格 | 依 README 重做流程、完整驗收矩陣與交付紀錄 |
+| [01-store-foundation](../openspec/changes/archive/2026-11-29-01-store-foundation/proposal.md) | store-configuration、store-discovery | 範例／指南先交付；設定及 Schema 檢查、型別與建置、入口及最小頁面、未知 404、增減店家與錯誤資料診斷 |
+| [02-core-storefront](../openspec/changes/archive/2026-11-29-02-core-storefront/proposal.md) | core-storefront、store-branding、store-seo | 兩店核心頁面；375px／1280px、至少三卡、聯絡導覽、4.5:1、SEO；README 涵蓋原題，形成核心可交付版本 |
+| [03-layout-composition](../openspec/changes/archive/2026-11-29-03-layout-composition/proposal.md) | layout-variants、service-carousel | 所有 layout 與雙向輪播、單張控制、鍵盤、兩店各三區塊；契約與核心回歸 |
+| [04-theme-typography](../openspec/changes/archive/2026-11-29-04-theme-typography/proposal.md) | theme-palette、google-fonts | 確定性色階、所有選色與對比修正、JSON 新增家族、中文缺字及遠端失敗備援、正式建置樣式 |
+| [05-delivery-verification](../openspec/changes/archive/2026-11-29-05-delivery-verification/proposal.md) | 引用前四階段，無新增功能規格 | 依 README 重做流程、完整驗收矩陣與交付紀錄 |
 
 各變更都附 Design 與 Tasks。第五階段只有既有功能的驗證與文件，依 spec-driven 設定 `skip_specs: true`，不新增另一套重複規格。
 

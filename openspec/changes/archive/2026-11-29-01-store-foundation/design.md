@@ -26,7 +26,7 @@
 
 ### 3. 核心資料契約
 
-完整的規劃範例見 [JSON 參考](../../../docs/store-config-examples.md)。這份 Markdown 範例供審閱，不是已建立的執行期設定。
+完整的規劃範例見 [JSON 參考](../../../../docs/store-config-examples.md)。這份 Markdown 範例供審閱，不是已建立的執行期設定。
 
 | 資料 | 預定欄位與規則 |
 | --- | --- |
