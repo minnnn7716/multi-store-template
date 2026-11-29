@@ -18,7 +18,7 @@
     "tertiary": "#D8BC98",
     "font": {
       "category": "serif",
-      "family": "Noto Serif TC"
+      "family": "Chiron GoRound TC"
     }
   },
   "hero": {
@@ -70,11 +70,28 @@
       "id": "seasonal-gallery",
       "layout": "carousel",
       "title": "本季花藝",
-      "description": "逐張瀏覽三種花材配色。",
+      "description": "從柔和杏色到春日粉綠，看看當季花材如何搭配。",
       "items": [
-        { "image": { "src": "/images/florist-bouquet.svg", "alt": "暖色背景中的花束插圖" }, "title": "暖杏花束" },
-        { "image": { "src": "/images/florist-hero.svg", "alt": "淡綠背景中的花束插圖" }, "title": "春日花束" },
-        { "image": { "src": "/images/florist-selection.svg", "alt": "淺粉背景中的花束插圖" }, "title": "柔粉花束" }
+        {
+          "image": { "src": "/images/florist-bouquet.svg", "alt": "暖色背景中的花束插圖" },
+          "title": "暖杏花束",
+          "description": "以杏色花材搭配柔粉，適合日常送禮。",
+          "href": "#contact",
+          "linkLabel": "洽詢暖杏花束"
+        },
+        {
+          "image": { "src": "/images/florist-hero.svg", "alt": "淡綠背景中的花束插圖" },
+          "title": "春日花束",
+          "description": "以淡綠葉材襯托粉紅花朵。"
+        },
+        {
+          "image": { "src": "/images/florist-selection.svg", "alt": "淺粉背景中的花束插圖" }
+        },
+        {
+          "image": { "src": "/images/florist-contact.svg", "alt": "瓶中的粉色花束插圖" },
+          "title": "花瓶小景",
+          "href": "#service-weddings"
+        }
       ]
     }
   ],

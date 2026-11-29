@@ -18,6 +18,8 @@
 
 Navbar 從同一 services 陣列建立 `#service-<id>`，聯絡使用保留的 `#contact`，避免使用者 ID 和固定錨點衝突。若導覽採 sticky，區塊須預留 scroll margin；無論具體視覺方式，定位後標題可見。卡片欄數使用固定類別映射，不插值拼字串。
 
+頁內錨點保留原生連結及 URL hash。以根元素 CSS 設定平滑捲動，並依 `prefers-reduced-motion` 改用立即定位。
+
 ### 2. 基礎主題與中文系統備援
 
 在店家根容器設三個基礎色與相應前景的 CSS 自訂屬性，以 Tailwind v4 `@theme inline` 對應固定語意類別。對比函式將 sRGB 線性化、計算相對亮度，再比較黑白的 WCAG 對比；核心按鈕實際填色變化時重新使用相應前景。依 [Tailwind 官方主題文件](https://tailwindcss.com/docs/theme) 的 inline 方式引用店家變數。

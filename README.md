@@ -24,7 +24,7 @@ npm run start
 
 `dev` 與 `build` 會先檢查 Schema 與全部店家設定。有錯誤時指出檔案與欄位，修正後重跑。修改 JSON 在開發模式重載即可看到；正式模式請重新建置／啟動，不提供遠端熱更新。
 
-本機為避免 Turbopack 子程序問題，dev／build 使用官方 webpack 模式。瀏覽器檢查可在啟動伺服器後執行 `npm run test:e2e`；預設使用已安裝的 Microsoft Edge，不需另外下載測試瀏覽器。
+本機為避免 Turbopack 子程序問題，dev／build 使用官方 webpack 模式。啟動伺服器後可執行 `npm run test:e2e`，測試使用本機 Microsoft Edge。測試期間會暫改示範設定，完成時會還原。
 
 ## 範例與目錄
 
@@ -92,10 +92,26 @@ npm run start
 | 服務 | `card-grid` | `items` 為卡片陣列，可設定 `columns` |
 | 服務 | `image-split` | `image` |
 | 服務 | `text-only` | `id`、`title`、`description` 等共同欄位，移除原版型的圖片或項目 |
-| 服務 | `carousel` | `items` 至少一張，各項 `image` 必填，`title`、`description` 選填 |
+| 服務 | `carousel` | `items` 至少一張，各項 `image` 必填，可選填 `title`、`description`、`href`、`linkLabel` |
 | 聯絡 | `image-split`、`image-overlay` | `image`、`items`、`hours`，切換時可直接改 `layout` |
 
-例如將花店 `hero.layout` 改成 `image-only`，刪除同層的 `description`，重新載入 `/florist` 即可看到純圖主視覺。花店最後一個服務區塊示範輪播，用上一張／下一張或 Tab 搭配 Enter、Space 操作。首尾雙向循環，只有一張時隱藏控制。
+例如將花店 `hero.layout` 改成 `image-only`，刪除同層的 `description`，重新載入 `/florist` 即可看到純圖主視覺。
+
+花店的「本季花藝」示範 React Slick Multiple Items。1024px 起顯示三張，768px 起顯示兩張，標題與控制在左、卡片在右。手機顯示一張，控制在輪播上方。可按上一張／下一張或用 Tab 搭配 Enter、Space，每次移動一張並首尾循環。所有卡片都能同時顯示時會隱藏控制。桌機區塊維持 `100svh`，較長的內容可在區塊內捲動。
+
+輪播的每一筆 `items` 設定可以只放圖片，也可以加入圖片下方的小標、描述及連結。 `href` 接受 HTTPS 網址、例如 `/gym` 的站內路徑，或例如 `#contact` 的頁內錨點。若有 `href` 且省略 `linkLabel`，連結文字會顯示「查看詳情」。
+
+```json
+{
+  "image": { "src": "/images/florist-bouquet.svg", "alt": "暖杏色花束" },
+  "title": "暖杏花束",
+  "description": "以杏色花材搭配柔粉。",
+  "href": "#contact",
+  "linkLabel": "洽詢暖杏花束"
+}
+```
+
+導覽列依 `services` 的順序與 `navLabel` 建立連結，省略標籤時用 `title`。點擊服務或聯絡連結會平滑捲動。瀏覽器若設定減少動態效果，會直接定位。
 
 ## 調整區塊配色與字型
 
@@ -107,6 +123,4 @@ npm run start
 
 使用 Codex 協助需求整理、OpenSpec 規劃、程式與測試撰寫、本機 SVG 佔位素材及文件。由代理執行的檢查、發現的問題與修正會如實記錄於 `docs/verification.md`；未將代理檢查宣稱為使用者已完成人工驗收。
 
-截至第二階段，從初始檔案建立至核心驗證約 20 分鐘，包含依賴安裝、環境排錯與測試；規劃時間未追蹤，不虛填。第三階段完整版型與第四階段完整主題尚待完成。若有更多時間，可加入遠端內容管理、圖片最佳化與更多瀏覽器／輔助科技測試；這些不在本次範圍。
-
-核心版型：主視覺 `image-overlay`、服務 `card-grid`、聯絡 `image-split`。Navbar 由 services 的順序與 navLabel（缺省取 title）產生；圖片疊字採不透明襯底，純色文字使用至少 4.5:1 對比。系統字型依 category 使用繁體中文襯線／無襯線備援。
+從建立專案骨架到交付驗證約 35 分鐘，包含套件安裝、環境排錯與測試。先前的規格規劃時間未另行追蹤。驗收以 Edge 和 375px／1280px 為主。若有更多時間，會加上其他瀏覽器、螢幕閱讀器實機測試與正式圖片最佳化。

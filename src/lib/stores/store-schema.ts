@@ -6,6 +6,10 @@ const object = <const P extends Record<string, JSONSchema>, const R extends read
 const text = { type: "string", minLength: 1, pattern: "\\S" } as const;
 const identifier = { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" } as const;
 const https = { type: "string", format: "uri", pattern: "^https://" } as const;
+const slideHref = {
+  anyOf: [https, { type: "string", format: "uri-reference", pattern: "^(?:/(?!/)|#.+)" }],
+  description: "HTTPS 網址、站內絕對路徑或頁內錨點",
+} as const;
 const image = object({
   src: { type: "string", pattern: "^(?:/(?!/)|https://)", description: "public 內的網站根路徑，或 HTTPS 圖片網址" },
   alt: { type: "string", description: "資訊圖片需描述；純裝飾圖片使用空字串" },
@@ -22,7 +26,7 @@ const color = { type: "string", enum: colorTokens } as const;
 const colors = object({ background: color, title: color, description: color }, []);
 const serviceFields = { id: identifier, title: text, description: text, navLabel: text, colors };
 const requiredServiceFields = ["id", "title", "description", "layout"] as const;
-const slide = object({ image, title: text, description: text }, ["image"]);
+const slide = object({ image, title: text, description: text, href: slideHref, linkLabel: text }, ["image"]);
 const service = { oneOf: [
   object({ ...serviceFields, layout: { const: "card-grid" },
     columns: { type: "integer", enum: [2, 3, 4], default: 3 }, items: { type: "array", items: card },

@@ -50,9 +50,9 @@
 | 動態路由與不存在店家 | 01 store-discovery／Store slug resolves matching content、Unknown stores return not found | 兩店內容、修改一店、未知 slug 的 HTTP 404；01 |
 | 入口筆數與個別背景 | 01 store-discovery／Data driven store directory、Per store selection background | 增減 JSON、只換單一入口圖、兩寬度鍵盤；01 |
 | 三核心區塊、至少三卡、聯絡時間 | 02 core-storefront／Shared page composition、Core block layouts、Contact links and opening hours | 兩店核心頁、四種聯絡類型、地址無連結與休息日；02 |
-| 服務排序與 Navbar | 02 core-storefront／Navigation follows service configuration；03 layout-variants／Final sample composition | 增減排序、navLabel 缺省及修改、錨點標題可見；02／03 |
+| 服務排序與 Navbar | 02 core-storefront／Navigation follows service configuration；03 layout-variants／Final sample composition | 增減排序、navLabel 缺省及修改、平滑捲動及減少動態效果時定位；02／03 |
 | 完整 layout 與卡片欄數 | 02 core-storefront／Card grid columns；03 layout-variants 全部情境 | 所有版型手機／桌機，columns 省略／2／3／4；02／03 |
-| 輪播及可用性 | 03 service-carousel 全部情境 | 首尾雙向循環、等待十秒、單張、Tab／Enter／Space；03 |
+| 輪播及可用性 | 03 service-carousel 全部情境 | React Slick 首尾雙向循環、等待十秒、單張、Tab／Enter／Space、桌機 100svh 與區塊內捲動；03 |
 | Schema、型別、錯誤診斷 | 01 store-configuration 全部情境；03 layout-variants／Layout specific required field is missing | 補全、壞 JSON、缺欄位、無效 enum、重複 ID／slug、檔名、契約一致性；01 並隨 03／04 擴充 |
 | 基礎配色與圖片疊字 | 02 store-branding 全部情境 | 兩店隔離、實際背景／前景 4.5:1、換圖襯底；02 起 |
 | 色階、區塊選色與修正 | 04 theme-palette 全部情境 | 同輸入一致、token enum、低對比與有效指定色、按鈕實際填色、正式模式；04 |

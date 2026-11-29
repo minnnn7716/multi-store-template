@@ -21,7 +21,7 @@
 | hero／image-only | title、image；description 非必要，h1 視覺隱藏 |
 | hero／image-split | title、description、image |
 | service／image-split | image |
-| service／carousel | 非空 items，每項 `{ image, title?, description? }` |
+| service／carousel | 非空 items，每項 `{ image, title?, description?, href?, linkLabel? }` |
 | service／text-only | 不需 image 或 items |
 | contact／image-overlay | 和既有 contact 相同的 image、items、hours |
 
@@ -29,9 +29,9 @@
 
 ### 2. 小型手動輪播
 
-只把輪播狀態與控制放 Client Component，其他版型留在伺服器。索引以前後偏移加上項目數取模，從 0 開始；單項隱藏控制，空陣列由驗證拒絕。原生 button 提供可讀名稱及 Enter／Space 支援，不增加全頁方向鍵攔截；操作後焦點留在 button，內容區可用簡短狀態文字標示目前第幾項。
+輪播 Client Component 以 React Slick Multiple Items 每次移動一張。以 48rem、64rem 為斷點，每個畫面分別顯示一、二、三張。若當前欄數容納所有項目，用同欄數的網格顯示並隱藏控制。前後按鈕呼叫 `slickPrev`／`slickNext`，保留 Enter、Space、焦點與張數通知。停用自動播放與滑動手勢，並以 `inert` 讓 Slick 不可見卡片的連結無法取得鍵盤焦點。
 
-替代方案是完整輪播套件，但此需求只有手動循環，不足以抵銷額外套件行為與負擔。若內容變動導致項目集合重建，將索引重設為第一項以免越界；不加入計時器。
+從 `md` 起，左側為標題、描述及其下的控制，右側使用可縮小的輪播欄。區塊維持含內距的 `100svh`，長文字可在區塊內捲動。手機依內容決定高度。每張圖片下方分別渲染已提供的小標、描述及連結。
 
 ### 3. 兩店範例與版型矩陣分工
 

@@ -48,12 +48,21 @@ test("核心區塊、聯絡、SEO、語意與錨點", async ({ page }) => {
         if (href) await expect(contact.getByRole("link", { name: item.value })).toHaveAttribute("href", href);
       }
       await page.getByRole("navigation").getByRole("link", { name: store.services[0].navLabel }).click();
-      const box = await page.locator(`[data-service] h2`).first().boundingBox();
-      expect(box!.y).toBeGreaterThanOrEqual(0);
-      expect(box!.y).toBeLessThan(900);
+      await expect.poll(async () => (await page.locator(`[data-service] h2`).first().boundingBox())?.y).toBeLessThan(900);
       const font = await page.locator("[data-store]").evaluate(el => getComputedStyle(el).fontFamily);
       expect(font.endsWith(store.theme.font.category)).toBe(true);
     }
+  }
+});
+
+test("頁內連結平滑捲動並尊重減少動態效果偏好", async ({ page }) => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/florist");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe(reducedMotion === "reduce" ? "auto" : "smooth");
+    await page.getByRole("navigation").getByRole("link", { name: "聯絡資訊" }).press("Enter");
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.locator("#contact h2")).toBeInViewport();
   }
 });
 
@@ -131,8 +140,9 @@ test("版型矩陣及輪播首尾、鍵盤與單張", async ({ page }) => {
   const filename = "data/stores/florist.json";
   const original = await readFile(filename, "utf8");
   const data = JSON.parse(original);
+  const carouselConfig = data.services.find((item: { layout: string }) => item.layout === "carousel");
   await page.clock.install();
-  for (const width of [375, 1280]) {
+  for (const [width, visibleCount] of [[375, 1], [900, 2], [1280, 3]]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/gym");
     await expect(page.locator('[data-service-layout="text-only"] img')).toHaveCount(0);
@@ -151,15 +161,36 @@ test("版型矩陣及輪播首尾、鍵盤與單張", async ({ page }) => {
     await expect(page.locator('[data-hero-layout="image-overlay"]')).toBeVisible();
     await expect(page.locator('[data-service-layout="image-split"] img')).toBeVisible();
     await expect(page.locator('[data-contact-layout="image-split"]')).toBeVisible();
-    const previous = page.getByRole("button", { name: "上一張" });
-    const next = page.getByRole("button", { name: "下一張" });
-    const status = page.getByRole("status").filter({ hasText: "共 3 張" });
+    const carousel = page.locator('[data-service-layout="carousel"]');
+    const track = carousel.locator(".slick-slider");
+    await expect(track.locator(".slick-slide.slick-active")).toHaveCount(visibleCount);
+    const intro = (await carousel.locator("header").boundingBox())!;
+    const pictures = (await track.boundingBox())!;
+    expect(width === 375 ? pictures.y >= intro.y + intro.height : pictures.x >= intro.x + intro.width).toBe(true);
+    const first = carousel.locator(".slick-active article").first();
+    const [image, heading] = await Promise.all([first.locator("img").boundingBox(), first.locator("h3").boundingBox()]);
+    expect(heading!.y).toBeGreaterThan(image!.y + image!.height);
+    await expect(first.locator("p")).toHaveText(carouselConfig.items[0].description);
+    await expect(first.getByRole("link", { name: "洽詢暖杏花束" })).toHaveAttribute("href", "#contact");
+    if (visibleCount === 3) await expect(carousel.locator(".slick-active article").nth(2).locator("h3, p, a")).toHaveCount(0);
+    await expect.poll(() => carousel.locator('a[href="#service-weddings"]').evaluateAll(links => links.length > 0 && links.every(link => link.closest("[inert]")))).toBe(true);
+    if (width === 1280) {
+      await carousel.screenshot({ path: "test-results/florist-carousel-1280.png" });
+      for (const height of [900, 560]) {
+        await page.setViewportSize({ width, height });
+        expect((await carousel.boundingBox())!.height).toBe(height);
+      }
+    }
+    const previous = carousel.locator("header").getByRole("button", { name: "上一張" });
+    const next = carousel.locator("header").getByRole("button", { name: "下一張" });
+    const status = carousel.getByRole("status").filter({ hasText: `共 ${carouselConfig.items.length} 張` });
     await expect(status).toContainText("第 1 張");
     await page.clock.runFor(10_000);
     await expect(status).toContainText("第 1 張");
     await previous.focus();
     await page.keyboard.press("Enter");
-    await expect(status).toContainText("第 3 張");
+    await expect(status).toContainText(`第 ${carouselConfig.items.length} 張`);
+    await expect(carousel.getByRole("link", { name: /查看詳情\s*：花瓶小景/ })).toHaveAttribute("href", "#service-weddings");
     await expect(previous).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(next).toBeFocused();
@@ -171,10 +202,17 @@ test("版型矩陣及輪播首尾、鍵盤與單張", async ({ page }) => {
   }
 
   try {
+    carouselConfig.items = carouselConfig.items.slice(0, 3);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await writeFile(filename, JSON.stringify(data));
+    await page.goto("/florist");
+    await expect(page.locator('[data-service-layout="carousel"] article')).toHaveCount(3);
+    await expect(page.getByRole("button", { name: "下一張" })).toHaveCount(0);
+
     data.hero.layout = "image-only";
     delete data.hero.description;
-    const carousel = data.services.find((item: { layout: string }) => item.layout === "carousel");
-    carousel.items = [{ image: carousel.items[0].image }];
+    carouselConfig.items = [{ image: carouselConfig.items[0].image }];
+    carouselConfig.description = carouselConfig.description.repeat(120);
     await writeFile(filename, JSON.stringify(data));
     await page.goto("/florist");
     for (const width of [375, 1280]) {
@@ -183,6 +221,12 @@ test("版型矩陣及輪播首尾、鍵盤與單張", async ({ page }) => {
       await expect(page.getByRole("heading", { level: 1, name: data.hero.title })).toHaveClass("sr-only");
       await expect(page.locator('[data-service-layout="carousel"] img')).toBeVisible();
       await expect(page.getByRole("button", { name: "下一張" })).toHaveCount(0);
+      const section = page.locator('[data-service-layout="carousel"]');
+      if (width === 1280) {
+        expect((await section.boundingBox())!.height).toBe(900);
+        expect(await section.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+        expect(await section.evaluate(el => { el.scrollTo({ top: el.scrollHeight, behavior: "instant" }); return el.scrollTop; })).toBeGreaterThan(0);
+      } else expect((await section.boundingBox())!.height).toBeGreaterThan(900);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   } finally { await writeFile(filename, original); }

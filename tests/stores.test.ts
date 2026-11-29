@@ -55,6 +55,19 @@ test("新版型仍驗證必要圖片、非空輪播與單張輪播", () => {
   assert.doesNotThrow(() => parseStoreDocuments([document(data)]));
 });
 
+test("輪播連結可選填，接受 HTTPS、站內路徑與頁內錨點", () => {
+  const data = structuredClone(original);
+  const slide = data.services.find((service: { layout: string }) => service.layout === "carousel").items[0];
+  for (const href of ["https://example.com/bouquet", "/florist#contact", "#contact", undefined]) {
+    slide.href = href;
+    assert.doesNotThrow(() => parseStoreDocuments([document(data)]));
+  }
+  for (const href of ["javascript:alert(1)", "http://example.com", "//example.com", "/\\example.com", "#"]) {
+    slide.href = href;
+    assert.throws(() => parseStoreDocuments([document(data)]), /items\[0\]\.href/);
+  }
+});
+
 test("字型家族可擴充，分類與輸入格式仍受驗證", () => {
   const data = structuredClone(original);
   data.theme.font.family = "A New Font Family";

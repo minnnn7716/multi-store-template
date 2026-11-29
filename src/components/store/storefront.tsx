@@ -32,21 +32,28 @@ export function HeroBlock({ hero }: { hero: Hero }) {
 
 function ServiceBlock({ service, palette }: { service: Service; palette: ReturnType<typeof storePalette> }) {
   const split = service.layout === "image-split";
-  return <section id={`service-${service.id}`} data-service data-service-layout={service.layout} style={serviceStyle(palette, service.colors)} className="scroll-mt-6 bg-service-background py-12 text-service-description sm:py-20" aria-labelledby={`heading-${service.id}`}>
-    <div className={split ? "mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-10 md:grid-cols-2" : "mx-auto max-w-6xl px-5 sm:px-10"}>
-      <header className={split || service.layout === "text-only" ? "max-w-2xl" : "mb-9 max-w-2xl"}>
+  const carousel = service.layout === "carousel";
+  const spacing = carousel
+    ? "py-12 md:flex md:h-svh md:flex-col md:overflow-y-auto md:py-[clamp(1rem,4svh,3rem)]"
+    : "py-12 sm:py-20";
+  return <section id={`service-${service.id}`} data-service data-service-layout={service.layout} style={serviceStyle(palette, service.colors)} className={`scroll-mt-6 bg-service-background text-service-description ${spacing}`} aria-labelledby={`heading-${service.id}`} tabIndex={carousel ? 0 : undefined}>
+    {service.layout === "carousel" ? (
+      <Carousel key={JSON.stringify(service.items)} id={service.id} title={service.title} description={service.description} items={service.items} />
+    ) : (
+      <div className={split ? "mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-10 md:grid-cols-2" : "mx-auto max-w-6xl px-5 sm:px-10"}>
+      <header className={split || service.layout === "text-only" ? "max-w-2xl" : "mb-6 max-w-2xl"}>
         <h2 id={`heading-${service.id}`} className="text-3xl leading-snug font-bold text-service-title sm:text-4xl">{service.title}</h2>
         <p className="mt-4 text-lg leading-relaxed">{service.description}</p>
       </header>
       {service.layout === "image-split" && <img src={service.image.src} alt={service.image.alt} loading="lazy" className="aspect-[3/2] w-full rounded-xl object-cover" />}
-      {service.layout === "carousel" && <Carousel key={JSON.stringify(service.items)} items={service.items} />}
       {service.layout === "card-grid" && <div data-card-grid className={`grid grid-cols-1 gap-6 ${columns[service.columns ?? 3]}`}>
         {service.items.map((item, index) => <article key={index} data-card className="overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-950">
           {item.image && <img src={item.image.src} alt={item.image.alt} loading="lazy" className="aspect-[4/3] w-full object-cover" />}
           <div className="p-7"><h3 className="text-xl font-bold">{item.name}</h3><p className="mt-3 leading-relaxed">{item.description}</p></div>
         </article>)}
       </div>}
-    </div>
+      </div>
+    )}
   </section>;
 }
 

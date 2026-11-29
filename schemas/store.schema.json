@@ -854,6 +854,26 @@
                       "type": "string",
                       "minLength": 1,
                       "pattern": "\\S"
+                    },
+                    "href": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri",
+                          "pattern": "^https://"
+                        },
+                        {
+                          "type": "string",
+                          "format": "uri-reference",
+                          "pattern": "^(?:/(?!/)|#.+)"
+                        }
+                      ],
+                      "description": "HTTPS 網址、站內絕對路徑或頁內錨點"
+                    },
+                    "linkLabel": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
                     }
                   },
                   "required": [

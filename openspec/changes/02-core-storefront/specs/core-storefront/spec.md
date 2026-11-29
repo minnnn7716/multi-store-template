@@ -38,7 +38,7 @@
 - **AND** 相同資料在 375px 均改為一欄
 
 ### Requirement: Navigation follows service configuration
-Navbar SHALL 顯示店名、依服務陣列順序產生頁內連結，文字使用 `navLabel` 或缺省時的標題，並提供聯絡入口；定位後區塊標題 SHALL 可見。
+Navbar SHALL 顯示店名、依服務陣列順序產生頁內連結，文字使用 `navLabel` 或缺省時的標題，並提供聯絡入口。頁內連結 SHALL 平滑捲動，偏好減少動態效果時立即定位。定位後區塊標題 SHALL 可見。
 
 #### Scenario: Reorder and relabel services
 - **WHEN** 調換服務陣列順序、增減區塊或修改 `navLabel`
@@ -47,6 +47,11 @@ Navbar SHALL 顯示店名、依服務陣列順序產生頁內連結，文字使�
 #### Scenario: Follow an anchor with keyboard
 - **WHEN** 以鍵盤啟動任一服務或聯絡連結
 - **THEN** 頁面移至對應區塊，標題不被導覽遮蔽，焦點樣式可辨識
+
+#### Scenario: Scroll smoothly to an anchor
+- **WHEN** 訪客點擊服務或聯絡的頁內連結
+- **THEN** 網址保留錨點，頁面平滑捲動，結束後可見對應標題
+- **AND** 瀏覽器偏好減少動態效果時直接定位到同一標題
 
 ### Requirement: Contact links and opening hours
 聯絡區塊 SHALL 依 `type` 顯示內建圖示及文字，電話使用 `tel:`、Email 使用 `mailto:`，LINE 使用設定連結，地址有地圖連結時可開啟，否則顯示文字；營業時間依設定呈現並支援休息日。
