@@ -4,8 +4,8 @@
   "storeSlug": "florist",
   "selection": {
     "backgroundImage": {
-      "src": "/images/florist-selection.svg",
-      "alt": ""
+      "src": "/images/florist-selection-class.webp",
+      "alt": "花日花藝"
     }
   },
   "seo": {
@@ -26,7 +26,7 @@
     "title": "讓花走進你的日常",
     "description": "用一束花，記下值得珍惜的時刻。",
     "image": {
-      "src": "/images/florist-hero.svg",
+      "src": "/images/florist-bouquet.webp",
       "alt": "桌面上的季節花束"
     }
   },
@@ -43,17 +43,25 @@
           "name": "季節花束",
           "description": "依當季花材搭配專屬色調。",
           "image": {
-            "src": "/images/florist-bouquet.svg",
+            "src": "/images/florist-selection-season.webp",
             "alt": "粉色系季節花束"
           }
         },
         {
           "name": "活動花藝",
-          "description": "為小型聚會準備桌花與空間花藝。"
+          "description": "為小型聚會準備桌花與空間花藝。",
+          "image": {
+            "src": "/images/florist-selection-event.webp",
+            "alt": "粉色系季節花束"
+          }
         },
         {
           "name": "花藝課程",
-          "description": "適合初學者的花束與插花體驗。"
+          "description": "適合初學者的花束與插花體驗。",
+          "image": {
+            "src": "/images/florist-selection-class.webp",
+            "alt": "粉色系季節花束"
+          }
         }
       ]
     },
@@ -63,8 +71,15 @@
       "title": "為聚會準備的花藝",
       "navLabel": "活動花藝",
       "description": "從主桌到迎賓區，選用當季花材為小型聚會布置。",
-      "colors": { "background": "primary-100", "title": "primary-900", "description": "neutral-700" },
-      "image": { "src": "/images/florist-contact.svg", "alt": "瓶中粉色花束" }
+      "colors": {
+        "background": "primary-100",
+        "title": "primary-900",
+        "description": "neutral-700"
+      },
+      "image": {
+        "src": "/images/florist-gathering.webp",
+        "alt": "瓶中粉色花束"
+      }
     },
     {
       "id": "seasonal-gallery",
@@ -73,24 +88,45 @@
       "description": "從柔和杏色到春日粉綠，看看當季花材如何搭配。",
       "items": [
         {
-          "image": { "src": "/images/florist-bouquet.svg", "alt": "暖色背景中的花束插圖" },
-          "title": "暖杏花束",
-          "description": "以杏色花材搭配柔粉，適合日常送禮。",
-          "href": "/florist/services/apricot-bouquet",
-          "linkLabel": "了解更多"
+          "image": {
+            "src": "/images/florist-season-01.webp",
+            "alt": "杏色與莓紅色玫瑰紮成圓形花束，粉色緞帶垂落在布面上"
+          },
+          "title": "暖杏玫瑰花束",
+          "description": "杏色玫瑰綴上莓紅花朵",
+          "href": "/florist/services/florist-season-01",
+          "linkLabel": "查看暖杏玫瑰花束"
         },
         {
-          "image": { "src": "/images/florist-hero.svg", "alt": "淡綠背景中的花束插圖" },
-          "title": "春日花束",
-          "description": "以淡綠葉材襯托粉紅花朵。"
+          "image": {
+            "src": "/images/florist-season-02.webp",
+            "alt": "深淺粉色的重瓣花插在透明玻璃水壺中，陽光灑落在木桌上"
+          },
+          "title": "春日餐桌花",
+          "description": "粉色繁花點亮春日餐桌",
+          "href": "/florist/services/florist-season-02",
+          "linkLabel": "查看春日餐桌花束"
+          
         },
         {
-          "image": { "src": "/images/florist-selection.svg", "alt": "淺粉背景中的花束插圖" }
+          "image": {
+            "src": "/images/florist-season-03.webp",
+            "alt": "淡粉色花朵的近景，層疊的花瓣旁有一枚綠色花苞"
+          },
+          "title": "粉霧花影",
+          "description": "層層花瓣暈開一抹淡粉",
+          "href": "/florist/services/florist-season-03",
+          "linkLabel": "查看春季花束"
         },
         {
-          "image": { "src": "/images/florist-contact.svg", "alt": "瓶中的粉色花束插圖" },
-          "title": "花瓶小景",
-          "href": "#service-weddings"
+          "image": {
+            "src": "/images/florist-season-04.webp",
+            "alt": "淡粉色鬱金香插在透明花瓶中，中央綻開的花朵露出黃色花蕊"
+          },
+          "title": "晨光鬱金香",
+          "description": "淡粉鬱金香點綴迎賓桌",
+          "href": "#service-weddings",
+          "linkLabel": "查看婚禮花藝服務"
         }
       ]
     }
