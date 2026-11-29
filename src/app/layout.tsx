@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "店商客製化模板",
+  title: "客製化模板電商網站",
   description: "探索由共用版型與店家設定打造的品牌網站。",
 };
 

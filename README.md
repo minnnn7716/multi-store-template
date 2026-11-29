@@ -1,6 +1,6 @@
-# 一套版型，兩家店
+# 客製化模板電商網站
 
-以 Next.js App Router、TypeScript、Tailwind CSS v4 與本機 JSON 建立共用店家網站。所有店家、聯絡資料及插圖均為虛構示範；不含後端或管理介面。
+以 Next.js App Router、TypeScript、Tailwind CSS v4 與本機 JSON 建立共用店家網站。所有店家、聯絡資料及插圖均為 CC0 素材照片；不含後端或管理介面。
 
 ## 安裝與執行
 
@@ -24,27 +24,127 @@ npm run start
 
 `dev` 與 `build` 會先檢查 Schema 與全部店家設定。有錯誤時指出檔案與欄位，修正後重跑。修改 JSON 在開發模式重載即可看到；正式模式請重新建置／啟動，不提供遠端熱更新。
 
-本機為避免 Turbopack 子程序問題，dev／build 使用官方 webpack 模式。啟動伺服器後可執行 `npm run test:e2e`，測試使用本機 Microsoft Edge。測試期間會暫改示範設定，完成時會還原。
 
-## 範例與目錄
+## 資料夾結構
 
-| 路徑 | 用途 |
+```text
+multi-store-template/
+├── data/
+│   └── stores/
+│       ├── florist.json
+│       └── gym.json
+├── public/
+│   └── images/
+├── src/
+│   ├── app/
+│   │   ├── page.tsx
+│   │   ├── layout.tsx
+│   │   ├── globals.css
+│   │   ├── not-found.tsx
+│   │   └── [storeSlug]/
+│   │       ├── page.tsx
+│   │       └── services/
+│   │           └── [itemSlug]/
+│   │               └── page.tsx
+│   ├── components/
+│   │   └── store/
+│   └── lib/
+│       ├── stores/
+│       ├── theme.ts
+│       └── color-tokens.ts
+├── schemas/
+│   └── store.schema.json
+├── scripts/
+├── tests/
+├── openspec/
+│   ├── specs/
+│   └── changes/
+│       └── archive/
+└── docs/
+```
+
+| 資料夾 | 用途 |
 | --- | --- |
-| `data/stores/florist.json` | 花日花藝，網址 `/florist` |
-| `data/stores/gym.json` | 動能訓練所，網址 `/gym` |
-| `public/images/` | 隨專案提供的 SVG 佔位插圖，可替換成照片 |
-| `src/app/` | `/` 店家入口、`/[storeSlug]` 共用店家頁面與 404 |
-| `src/lib/stores/` | 唯一資料契約、型別推導、驗證、檔案讀取 |
-| `schemas/store.schema.json` | 從契約生成，供 VS Code 使用，不手動維護 |
-| `scripts/` | Schema 生成／檢查、店家檢查 |
-| `tests/` | 設定、路由與互動的驗證 |
-| `openspec/specs/` | 目前版本的 OpenSpec 主規格 |
-| `openspec/changes/archive/` | 五階段歸檔，包含 Proposal、Specs、Design 與 Tasks |
-| `docs/verification.md` | 實際檢查、修正與提交紀錄 |
+| `data/stores/` | 每家店一份 JSON，集中設定店名、主視覺、服務、聯絡資訊與主題。`florist.json` 對應花日花藝 `/florist`，`gym.json` 對應動能訓練所 `/gym`。 |
+| `public/images/` | 存放店家照片與插圖，頁面和 JSON 以 `/images/檔名` 引用。 |
+| `src/app/` | 定義頁面路由、全站版面與樣式。`page.tsx` 是店家入口，`[storeSlug]/` 是共用店家頁面，底下的 `services/[itemSlug]/` 提供服務子頁，`not-found.tsx` 處理 404。 |
+| `src/components/store/` | 共用店家畫面元件，包含區塊版型、導覽列與輪播。 |
+| `src/lib/` | 共用邏輯。`stores/` 負責資料契約、型別推導、驗證與 JSON 讀取；`theme.ts` 和 `color-tokens.ts` 處理主題與色彩。 |
+| `schemas/` | 存放從資料契約生成的 `store.schema.json`，供 VS Code 提供 JSON 補全與檢查，不手動維護。 |
+| `scripts/` | Schema 生成與檢查、店家設定檢查，以及 HTTP 基本驗證腳本。 |
+| `tests/` | 驗證店家設定、主題邏輯、頁面路由與互動行為。 |
+| `openspec/` | `specs/` 保存目前版本的主規格，`changes/archive/` 保存各階段已歸檔的提案、規格、設計與任務。 |
+| `docs/` | 需求、規劃與設定範例等文件；`verification.md` 記錄實際檢查、修正與提交結果。 |
 
 `/` 依 JSON 筆數顯示選項，每家選項有自己的背景。無效 slug 回傳 404。新增店家不維護第二份路由或 import 清單。
 
-## 如何修改 JSON
+## 設定檔的設計想法
+
+我希望以資料驅動共用元件，讓不同店家共用同一套程式，再透過設定檔呈現各自的內容與風格，減少重複開發。
+
+每家店使用一份 JSON，集中管理文字、圖片、SEO、配色與字型。主視覺、服務及聯絡區塊可透過 `layout` 選擇預設版型，服務區塊則依 `services` 陣列的順序顯示，導覽連結也跟著產生。例如，同一個服務區塊可以選擇卡片、圖文並排或輪播，再用參數調整卡片欄數與區塊顏色。
+
+這樣既能保留版面變化，也方便維護：新增店家、修改內容或切換既有版型時，主要調整 JSON 即可；若要加入全新版型，仍需擴充元件與設定規則。
+
+為了減少設定錯誤，TypeScript 型別與 JSON Schema 使用同一份定義。編輯器可提供選項提示，開發及建置前也會檢查設定，協助找出缺少欄位、無效版型或圖片路徑等問題。
+
+## AI 使用狀況與問題修正
+
+### AI 使用狀況
+
+考量 1.5～2 小時的實作時間，我使用 AI 協助整理需求與實作，希望在有限時間內呈現主要設計想法。
+
+先透過 ChatGPT 將面試題目整理為 [assignment.md](docs/assignment.md)，再將我的規劃整理為 [requirements.md](docs/requirements.md)。接著使用 Codex 搭配 OpenSpec Skill，將需求轉為規格、設計與任務，採用 SDD（規格驅動開發）的方式進行。
+
+我負責提出需求、確認規劃與回饋畫面調整；Codex 協助撰寫程式、測試及文件，並執行檢查。OpenSpec 用來管理規格與任務，實際程式由 Codex 撰寫。
+
+經討論後，分成五個階段逐步實作與驗證：
+
+| 階段 | 主要內容 |
+| --- | --- |
+| 01 | 店家 JSON、設定驗證、入口與動態路由、404 |
+| 02 | 核心區塊、聯絡與導覽、基礎配色、響應式及 SEO |
+| 03 | 完整版型、輪播與服務區塊組合 |
+| 04 | 品牌色階、文字對比修正、Google Fonts 與中文字型備援 |
+| 05 | 整體回歸測試與交付文件 |
+
+各階段結果見 [實作與驗證紀錄](docs/verification.md)，規格對照見 [規劃總覽](docs/spec-planning.md)。紀錄中的自動測試與瀏覽器檢查由 Codex 執行，不代表我已完成人工驗收。
+
+### 需求調整與問題修正
+
+採用 SDD 開發時，我會先檢視 Codex 搭配 OpenSpec 整理的規格文件，確認是否符合原先規劃；若有差異，先修正規格，再進行實作。開發過程中，也會要求 Codex 執行測試與檢查。
+
+實作後，我會檢視成果是否符合預期，針對不符合需求或需要調整的地方提出回饋，再由 Codex 修改程式，並同步更新相關規格，讓文件與實作保持一致。
+
+主要調整如下：
+
+| 項目 | 調整內容 |
+| --- | --- |
+| 店家入口 | 依 JSON 數量產生店家選項，每家可設定獨立背景，與主視覺圖片分開。 |
+| 字型設定 | 將固定字型清單改為可填寫 Google Fonts 名稱；缺少中文字形或載入失敗時，使用對應分類的系統字型。 |
+| 輪播呈現 | 改用 React Slick，依螢幕寬度顯示 3、2、1 張；調整雙欄高度、控制位置，並加入選填文字、整張卡片連結與簡單服務子頁。 |
+| 導覽操作 | 固定導覽列，手機加入漢堡選單，支援選取後收合、Escape 關閉與平滑捲動。 |
+| 文字可讀性 | 依背景檢查文字對比，對比不足時改用黑或白；圖片上的文字加上不透明底板。 |
+
+## 實際花費時間與後續規劃
+
+### 實際花費時間
+
+| 工作內容 | 耗時 |
+| --- | --- |
+| 整理初始規格文件、建立專案基本結構 | 約 35 分鐘 |
+| 依既有需求與規格，搭配 Codex 進行開發與調整 | 約 1 小時 25 分鐘 |
+| 合計 | 約 2 小時 |
+
+### 後續規劃
+
+- **增加版面彈性**：延伸目前的元件架構，透過參數切換圖文的左右排列，以及是否使用圓角，讓同一版型有更多變化。
+- **簡化設定規則**：整理 Schema 中重複的欄位定義，讓設定結構與規則更清楚，同時保留必要的驗證與編輯器提示。
+- **增加設定範例**：提供不同版型的完整 JSON 範例，方便直接複製修改。
+
+## 其他專案說明
+
+### 修改 JSON
 
 直接複製 `data/stores/florist.json` 或 `gym.json` 作為範例；JSON 不支援註解或省略符號。`$schema` 已關聯本機 Schema，VS Code 可提供固定選項補全與錯誤提示。
 
@@ -71,59 +171,3 @@ npm run start
 6. **新增店家**：複製 JSON 為 `bakery.json`，將 `storeSlug` 改為 `bakery`，修改內容後執行 `npm run check:stores`。開發時重載入口即可新增選項；正式模式需重建。
 
 修改 `src/lib/stores/store-schema.ts` 的契約時，執行 `npm run schema:generate` 再做型別、Schema 與資料檢查。型別由同一 Schema 推導，避免手寫兩套規則。
-
-## 分階段驗證
-
-| 階段 | 可驗證的內容 |
-| --- | --- |
-| 01 | 完整核心 JSON、補全及錯誤診斷、入口筆數與背景、最小頁面的店名／主標題、404 |
-| 02 | 核心區塊、卡片欄數、聯絡、導覽、基礎配色與系統字型、響應式及 SEO |
-| 03 | 所有版型、輪播、各店三個服務區塊 |
-| 04 | 完整色階、區塊選色與對比修正、Google Fonts 與中文備援 |
-| 05 | 完整回歸與交付紀錄 |
-
-各階段結果見 [實作與驗證紀錄](docs/verification.md)，規格對照見 [規劃總覽](docs/spec-planning.md)。
-
-## 切換版型與輪播
-
-| 區塊 | `layout` | 必要內容 |
-| --- | --- | --- |
-| 主視覺 | `image-only` | `title`、`image`。移除 `description`，標題仍供輔助科技讀取 |
-| 主視覺 | `image-overlay`、`image-split` | `title`、`image`、`description` |
-| 服務 | `card-grid` | `items` 為卡片陣列，可設定 `columns` |
-| 服務 | `image-split` | `image` |
-| 服務 | `text-only` | `id`、`title`、`description` 等共同欄位，移除原版型的圖片或項目 |
-| 服務 | `carousel` | `items` 至少一張，各項 `image` 必填，可選填 `title`、`description`、`href`、`linkLabel` |
-| 聯絡 | `image-split`、`image-overlay` | `image`、`items`、`hours`，切換時可直接改 `layout` |
-
-例如將花店 `hero.layout` 改成 `image-only`，刪除同層的 `description`，重新載入 `/florist` 即可看到純圖主視覺。
-
-花店的「本季花藝」示範 React Slick Multiple Items。1024px 起顯示三張，768px 起顯示兩張。雙欄等高，標題和描述在左上，控制靠左欄底部，右側圖片最高 `46svh`。手機顯示一張，控制在輪播上方。可按上一張／下一張或用 Tab 搭配 Enter、Space，每次移動一張並首尾循環。所有卡片都能同時顯示時會隱藏控制。桌機區塊維持 `100svh`，較長的內容可在區塊內捲動。
-
-輪播的每一筆 `items` 設定可以只放圖片，也可以加入圖片下方的小標、描述及連結。有 `href` 時，整張圖文卡片可點擊，連結文字旁會顯示右箭頭。`href` 接受 HTTPS 網址、例如 `/gym` 的站內路徑，或例如 `#contact` 的頁內錨點。若省略 `linkLabel`，連結文字會顯示「查看詳情」。
-
-如要建立簡單子頁，將 `href` 填成 `/{storeSlug}/services/{itemSlug}`，其中 `itemSlug` 可填如 `apricot-bouquet` 的英文識別名稱。子頁主標取自同一筆卡片的 `title`，例如「暖杏花束子頁面」。
-
-```json
-{
-  "image": { "src": "/images/florist-bouquet.svg", "alt": "暖杏色花束" },
-  "title": "暖杏花束",
-  "description": "以杏色花材搭配柔粉。",
-  "href": "/florist/services/apricot-bouquet",
-  "linkLabel": "了解更多"
-}
-```
-
-導覽列固定在視窗頂端，依 `services` 的順序與 `navLabel` 建立連結，省略標籤時用 `title`。1024px 起直接顯示連結，較窄時用漢堡按鈕展開。選取連結或按 Escape 後收合。點擊服務或聯絡連結會平滑捲動，瀏覽器若設定減少動態效果則直接定位。
-
-## 調整區塊配色與字型
-
-在任一服務區塊加入 `"colors": { "background": "primary-100", "title": "primary-900", "description": "neutral-700" }`。可用 `primary`、`secondary`、`tertiary`、`neutral` 的 100 至 900 色階，以及 `black`、`white`。500 為原品牌色。預設背景為白色，服務標題採 `primary-900`。標題與描述對比低於 4.5:1 時，會改用對比較高的黑或白。
-
-在 `theme.font.family` 填 Google Fonts 網站上顯示的家族名稱，例如 `Playfair Display`，並依家族選擇 `category` 為 `serif` 或 `sans-serif`。缺少中文字形、找不到字型或網路載入失敗時，對應分類的繁體中文系統字型會接替。刪除 `family` 可只用系統字型。驗證時可用瀏覽器開發工具檢查渲染字型，或封鎖 `fonts.googleapis.com`／`fonts.gstatic.com` 後重新載入。
-
-## AI 使用、人工檢查與耗時
-
-使用 Codex 協助需求整理、OpenSpec 規劃、程式與測試撰寫、本機 SVG 佔位素材及文件。由代理執行的檢查、發現的問題與修正會如實記錄於 `docs/verification.md`；未將代理檢查宣稱為使用者已完成人工驗收。
-
-從建立專案骨架到交付驗證約 35 分鐘，包含套件安裝、環境排錯與測試。先前的規格規劃時間未另行追蹤。驗收以 Edge 和 375px／1280px 為主。若有更多時間，會加上其他瀏覽器、螢幕閱讀器實機測試與正式圖片最佳化。
