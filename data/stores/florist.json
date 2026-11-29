@@ -1,0 +1,103 @@
+{
+  "$schema": "../../schemas/store.schema.json",
+  "name": "花日花藝",
+  "storeSlug": "florist",
+  "selection": {
+    "backgroundImage": {
+      "src": "/images/florist-selection.svg",
+      "alt": ""
+    }
+  },
+  "seo": {
+    "title": "花日花藝｜花束與花藝課程",
+    "description": "提供日常花束、活動花藝與入門花藝課程的虛構花店。"
+  },
+  "theme": {
+    "primary": "#805A64",
+    "secondary": "#637861",
+    "tertiary": "#D8BC98",
+    "font": {
+      "category": "serif"
+    }
+  },
+  "hero": {
+    "layout": "image-overlay",
+    "title": "讓花走進你的日常",
+    "description": "用一束花，記下值得珍惜的時刻。",
+    "image": {
+      "src": "/images/florist-hero.svg",
+      "alt": "桌面上的季節花束"
+    }
+  },
+  "services": [
+    {
+      "id": "flower-services",
+      "navLabel": "花藝服務",
+      "title": "為每個時刻挑選花朵",
+      "description": "從日常到紀念日，找到合適的花藝。",
+      "layout": "card-grid",
+      "columns": 3,
+      "items": [
+        {
+          "name": "季節花束",
+          "description": "依當季花材搭配專屬色調。",
+          "image": {
+            "src": "/images/florist-bouquet.svg",
+            "alt": "粉色系季節花束"
+          }
+        },
+        {
+          "name": "活動花藝",
+          "description": "為小型聚會準備桌花與空間花藝。"
+        },
+        {
+          "name": "花藝課程",
+          "description": "適合初學者的花束與插花體驗。"
+        }
+      ]
+    }
+  ],
+  "contact": {
+    "layout": "image-split",
+    "image": {
+      "src": "/images/florist-contact.svg",
+      "alt": "花店入口與展示架"
+    },
+    "items": [
+      {
+        "type": "phone",
+        "value": "02-0000-1000"
+      },
+      {
+        "type": "email",
+        "value": "florist@example.com"
+      },
+      {
+        "type": "address",
+        "value": "示範市花園路 10 號"
+      },
+      {
+        "type": "line",
+        "value": "花日花藝模擬預約",
+        "href": "https://example.com/florist-line"
+      }
+    ],
+    "hours": [
+      {
+        "label": "週一至週五",
+        "value": "10:00–19:00"
+      },
+      {
+        "label": "週六",
+        "value": "11:00–18:00"
+      },
+      {
+        "label": "週日",
+        "value": "休息"
+      }
+    ]
+  },
+  "footer": {
+    "text": "花藝與生活相伴。本網站為面試展示。"
+  }
+}

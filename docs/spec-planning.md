@@ -1,6 +1,6 @@
 # 店家網站規格規劃總覽
 
-本文件串聯原始面試題、專案需求與 OpenSpec 變更。狀態為「規劃完成，等待審閱」；功能尚未實作，所有實作 Tasks 保持未勾選。OpenSpec 的 artifact done 只代表規劃文件存在，不代表功能或驗收通過。
+本文件串聯原始面試題、專案需求與 OpenSpec 變更。使用者已指示開始實作，進度以各變更 Tasks 及 [實際驗證紀錄](verification.md) 為準。OpenSpec 的 artifact done 只代表規劃文件存在，不代表功能或驗收通過。
 
 ## 範圍與來源
 

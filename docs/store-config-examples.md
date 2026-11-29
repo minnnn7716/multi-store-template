@@ -1,6 +1,6 @@
 # 店家 JSON 規劃範例
 
-以下為供規格審閱的完整核心資料形狀；本次沒有建立執行期 JSON、Schema 或圖片。第一階段實作時，將兩份範例放入 `data/stores/`、提供實際素材及生成 Schema，再執行設定驗證。所有店家及聯絡資訊均為虛構，不作實際聯絡測試。
+以下保留規劃時的完整核心資料形狀。第一階段已建立實際可編輯的 [florist.json](../data/stores/florist.json)、[gym.json](../data/stores/gym.json)、生成的 Schema 與本機 SVG 素材；執行期範例使用 `.svg` 路徑，以實際 JSON 為準。所有店家及聯絡資訊均為虛構，不作實際聯絡測試。
 
 ## 花店：預定 data/stores/florist.json
 
