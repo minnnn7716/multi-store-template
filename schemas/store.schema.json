@@ -120,7 +120,89 @@
           "type": "object",
           "properties": {
             "layout": {
+              "const": "image-only"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "image": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^(?:/(?!/)|https://)",
+                  "description": "public 內的網站根路徑，或 HTTPS 圖片網址"
+                },
+                "alt": {
+                  "type": "string",
+                  "description": "資訊圖片需描述；純裝飾圖片使用空字串"
+                }
+              },
+              "required": [
+                "src",
+                "alt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "layout",
+            "title",
+            "image"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "layout": {
               "const": "image-overlay"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "image": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^(?:/(?!/)|https://)",
+                  "description": "public 內的網站根路徑，或 HTTPS 圖片網址"
+                },
+                "alt": {
+                  "type": "string",
+                  "description": "資訊圖片需描述；純裝飾圖片使用空字串"
+                }
+              },
+              "required": [
+                "src",
+                "alt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "layout",
+            "title",
+            "description",
+            "image"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "layout": {
+              "const": "image-split"
             },
             "title": {
               "type": "string",
@@ -251,156 +333,472 @@
               "items"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "navLabel": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "layout": {
+                "const": "image-split"
+              },
+              "image": {
+                "type": "object",
+                "properties": {
+                  "src": {
+                    "type": "string",
+                    "pattern": "^(?:/(?!/)|https://)",
+                    "description": "public 內的網站根路徑，或 HTTPS 圖片網址"
+                  },
+                  "alt": {
+                    "type": "string",
+                    "description": "資訊圖片需描述；純裝飾圖片使用空字串"
+                  }
+                },
+                "required": [
+                  "src",
+                  "alt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "description",
+              "layout",
+              "image"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "navLabel": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "layout": {
+                "const": "carousel"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "type": "object",
+                      "properties": {
+                        "src": {
+                          "type": "string",
+                          "pattern": "^(?:/(?!/)|https://)",
+                          "description": "public 內的網站根路徑，或 HTTPS 圖片網址"
+                        },
+                        "alt": {
+                          "type": "string",
+                          "description": "資訊圖片需描述；純裝飾圖片使用空字串"
+                        }
+                      },
+                      "required": [
+                        "src",
+                        "alt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "image"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "description",
+              "layout",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "navLabel": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "layout": {
+                "const": "text-only"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "description",
+              "layout"
+            ],
+            "additionalProperties": false
           }
         ]
       }
     },
     "contact": {
-      "type": "object",
-      "properties": {
-        "layout": {
-          "const": "image-split"
-        },
-        "image": {
+      "oneOf": [
+        {
           "type": "object",
           "properties": {
-            "src": {
-              "type": "string",
-              "pattern": "^(?:/(?!/)|https://)",
-              "description": "public 內的網站根路徑，或 HTTPS 圖片網址"
+            "image": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^(?:/(?!/)|https://)",
+                  "description": "public 內的網站根路徑，或 HTTPS 圖片網址"
+                },
+                "alt": {
+                  "type": "string",
+                  "description": "資訊圖片需描述；純裝飾圖片使用空字串"
+                }
+              },
+              "required": [
+                "src",
+                "alt"
+              ],
+              "additionalProperties": false
             },
-            "alt": {
-              "type": "string",
-              "description": "資訊圖片需描述；純裝飾圖片使用空字串"
+            "items": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "phone"
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^\\+?[0-9][0-9 ()-]{3,}$"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "email"
+                      },
+                      "value": {
+                        "type": "string",
+                        "format": "email"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "address"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "href": {
+                        "type": "string",
+                        "format": "uri",
+                        "pattern": "^https://"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "line"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "href": {
+                        "type": "string",
+                        "format": "uri",
+                        "pattern": "^https://"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value",
+                      "href"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "hours": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "layout": {
+              "const": "image-split"
             }
           },
           "required": [
-            "src",
-            "alt"
+            "layout",
+            "image",
+            "items",
+            "hours"
           ],
           "additionalProperties": false
         },
-        "items": {
-          "type": "array",
-          "items": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "const": "phone"
-                  },
-                  "value": {
-                    "type": "string",
-                    "pattern": "^\\+?[0-9][0-9 ()-]{3,}$"
-                  }
+        {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^(?:/(?!/)|https://)",
+                  "description": "public 內的網站根路徑，或 HTTPS 圖片網址"
                 },
-                "required": [
-                  "type",
-                  "value"
-                ],
-                "additionalProperties": false
+                "alt": {
+                  "type": "string",
+                  "description": "資訊圖片需描述；純裝飾圖片使用空字串"
+                }
               },
-              {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "const": "email"
-                  },
-                  "value": {
-                    "type": "string",
-                    "format": "email"
-                  }
-                },
-                "required": [
-                  "type",
-                  "value"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "const": "address"
-                  },
-                  "value": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  },
-                  "href": {
-                    "type": "string",
-                    "format": "uri",
-                    "pattern": "^https://"
-                  }
-                },
-                "required": [
-                  "type",
-                  "value"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "const": "line"
-                  },
-                  "value": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S"
-                  },
-                  "href": {
-                    "type": "string",
-                    "format": "uri",
-                    "pattern": "^https://"
-                  }
-                },
-                "required": [
-                  "type",
-                  "value",
-                  "href"
-                ],
-                "additionalProperties": false
-              }
-            ]
-          },
-          "minItems": 1
-        },
-        "hours": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "label": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
-              },
-              "value": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S"
-              }
+              "required": [
+                "src",
+                "alt"
+              ],
+              "additionalProperties": false
             },
-            "required": [
-              "label",
-              "value"
-            ],
-            "additionalProperties": false
+            "items": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "phone"
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^\\+?[0-9][0-9 ()-]{3,}$"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "email"
+                      },
+                      "value": {
+                        "type": "string",
+                        "format": "email"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "address"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "href": {
+                        "type": "string",
+                        "format": "uri",
+                        "pattern": "^https://"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "line"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "href": {
+                        "type": "string",
+                        "format": "uri",
+                        "pattern": "^https://"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "value",
+                      "href"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "hours": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "layout": {
+              "const": "image-overlay"
+            }
           },
-          "minItems": 1
+          "required": [
+            "layout",
+            "image",
+            "items",
+            "hours"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [
-        "layout",
-        "image",
-        "items",
-        "hours"
-      ],
-      "additionalProperties": false
+      ]
     },
     "footer": {
       "type": "object",

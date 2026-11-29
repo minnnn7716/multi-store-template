@@ -55,6 +55,25 @@
           "description": "適合初學者的花束與插花體驗。"
         }
       ]
+    },
+    {
+      "id": "weddings",
+      "layout": "image-split",
+      "title": "為聚會準備的花藝",
+      "navLabel": "活動花藝",
+      "description": "從主桌到迎賓區，選用當季花材為小型聚會布置。",
+      "image": { "src": "/images/florist-contact.svg", "alt": "瓶中粉色花束" }
+    },
+    {
+      "id": "seasonal-gallery",
+      "layout": "carousel",
+      "title": "本季花藝",
+      "description": "逐張瀏覽三種花材配色。",
+      "items": [
+        { "image": { "src": "/images/florist-bouquet.svg", "alt": "暖色背景中的花束插圖" }, "title": "暖杏花束" },
+        { "image": { "src": "/images/florist-hero.svg", "alt": "淡綠背景中的花束插圖" }, "title": "春日花束" },
+        { "image": { "src": "/images/florist-selection.svg", "alt": "淺粉背景中的花束插圖" }, "title": "柔粉花束" }
+      ]
     }
   ],
   "contact": {

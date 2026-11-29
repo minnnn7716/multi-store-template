@@ -9,6 +9,6 @@ if (process.argv.includes("--write")) {
   console.log(`已產生 ${filename}`);
 } else {
   const actual = await readFile(filename, "utf8").catch(() => "");
-  if (actual !== expected) { console.error(`${filename} 不是最新版本，請執行 npm run schema:generate`); process.exitCode = 1; }
+  if (actual.replaceAll("\r\n", "\n") !== expected) { console.error(`${filename} 不是最新版本，請執行 npm run schema:generate`); process.exitCode = 1; }
   else console.log("Schema 與唯一契約來源一致。");
 }

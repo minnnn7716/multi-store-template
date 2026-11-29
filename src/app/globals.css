@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-on-primary: var(--brand-on-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-on-secondary: var(--brand-on-secondary);
+  --color-brand-tertiary: var(--brand-tertiary);
+  --color-brand-on-tertiary: var(--brand-on-tertiary);
+}
+
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #f4f5f5; color: #18242a; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }

@@ -1,12 +1,19 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getStore } from "@/lib/stores/repository";
+import Storefront from "@/components/store/storefront";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ storeSlug: string }> }): Promise<Metadata> {
+  const store = await getStore((await params).storeSlug);
+  if (!store) notFound();
+  return { title: store.seo.title, description: store.seo.description };
+}
 
 export default async function StorePage({ params }: { params: Promise<{ storeSlug: string }> }) {
   const { storeSlug } = await params;
   const store = await getStore(storeSlug);
   if (!store) notFound();
-  return <main className="mx-auto max-w-5xl px-6 py-20"><Link href="/" className="underline">所有店家</Link><p className="mt-12 text-xl">{store.name}</p><h1 className="mt-4 text-4xl font-bold">{store.hero.title}</h1></main>;
+  return <Storefront store={store} />;
 }

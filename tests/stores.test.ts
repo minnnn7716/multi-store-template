@@ -32,12 +32,26 @@ test("不合法的設定會回報檔名與欄位", () => {
 test("跨欄位識別值驗證與新增店家不需 registry", () => {
   const duplicate = structuredClone(original);
   duplicate.services.push(structuredClone(duplicate.services[0]));
-  assert.throws(() => parseStoreDocuments([document(duplicate)]), /services\[1\].id.*重複/);
+  assert.throws(() => parseStoreDocuments([document(duplicate)]), new RegExp(`services\\[${duplicate.services.length - 1}\\].id.*重複`));
   assert.throws(() => parseStoreDocuments([document(original, "other.json")]), /storeSlug.*檔名一致/);
   assert.throws(() => parseStoreDocuments([document(original), document(original, "other.json")]), /storeSlug.*重複/);
   const third = { ...original, name: "第三家店", storeSlug: "bakery" };
   assert.equal(parseStoreDocuments([document(original), document(third, "bakery.json")]).length, 2);
   assert.deepEqual(parseStoreDocuments([]), []);
+});
+
+test("新版型仍驗證必要圖片、非空輪播與單張輪播", () => {
+  const data = structuredClone(original);
+  const split = data.services.find((service: { layout: string }) => service.layout === "image-split");
+  const carousel = data.services.find((service: { layout: string }) => service.layout === "carousel");
+  const image = split.image;
+  delete split.image;
+  assert.throws(() => parseStoreDocuments([document(data)]), /services\[1\].image/);
+  split.image = image;
+  carousel.items = [];
+  assert.throws(() => parseStoreDocuments([document(data)]), /services\[2\].items/);
+  carousel.items = [{ image }];
+  assert.doesNotThrow(() => parseStoreDocuments([document(data)]));
 });
 
 test("字型家族可擴充，分類與輸入格式仍受驗證", () => {

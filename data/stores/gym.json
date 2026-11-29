@@ -21,7 +21,7 @@
     }
   },
   "hero": {
-    "layout": "image-overlay",
+    "layout": "image-split",
     "title": "從今天開始，累積你的力量",
     "description": "依自己的步調，建立長久的運動習慣。",
     "image": {
@@ -54,10 +54,24 @@
           "description": "認識目前的活動能力與訓練方向。"
         }
       ]
+    },
+    {
+      "id": "training-space",
+      "layout": "image-split",
+      "title": "重量訓練空間",
+      "navLabel": "訓練空間",
+      "description": "由教練帶你熟悉訓練架與器材，依自己的步調開始。",
+      "image": { "src": "/images/gym-contact.svg", "alt": "健身房槓鈴與訓練椅插圖" }
+    },
+    {
+      "id": "first-visit",
+      "layout": "text-only",
+      "title": "第一次到店？",
+      "description": "帶上運動鞋與飲水，預留時間跟教練談談你的訓練目標。"
     }
   ],
   "contact": {
-    "layout": "image-split",
+    "layout": "image-overlay",
     "image": {
       "src": "/images/gym-contact.svg",
       "alt": "健身房接待區"

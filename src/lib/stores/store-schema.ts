@@ -11,16 +11,23 @@ const image = object({
 }, ["src", "alt"]);
 const card = object({ name: text, description: text, image }, ["name", "description"]);
 
-const hero = { oneOf: [object({
-  layout: { const: "image-overlay" }, title: text, description: text, image,
-}, ["layout", "title", "description", "image"])] } as const;
+const hero = { oneOf: [
+  object({ layout: { const: "image-only" }, title: text, image }, ["layout", "title", "image"]),
+  object({ layout: { const: "image-overlay" }, title: text, description: text, image }, ["layout", "title", "description", "image"]),
+  object({ layout: { const: "image-split" }, title: text, description: text, image }, ["layout", "title", "description", "image"]),
+] } as const;
 
-const service = { oneOf: [object({
-  id: identifier, title: text, description: text, navLabel: text,
-  layout: { const: "card-grid" },
-  columns: { type: "integer", enum: [2, 3, 4], default: 3 },
-  items: { type: "array", items: card },
-}, ["id", "title", "description", "layout", "items"])] } as const;
+const serviceFields = { id: identifier, title: text, description: text, navLabel: text };
+const requiredServiceFields = ["id", "title", "description", "layout"] as const;
+const slide = object({ image, title: text, description: text }, ["image"]);
+const service = { oneOf: [
+  object({ ...serviceFields, layout: { const: "card-grid" },
+    columns: { type: "integer", enum: [2, 3, 4], default: 3 }, items: { type: "array", items: card },
+  }, [...requiredServiceFields, "items"]),
+  object({ ...serviceFields, layout: { const: "image-split" }, image }, [...requiredServiceFields, "image"]),
+  object({ ...serviceFields, layout: { const: "carousel" }, items: { type: "array", items: slide, minItems: 1 } }, [...requiredServiceFields, "items"]),
+  object({ ...serviceFields, layout: { const: "text-only" } }, requiredServiceFields),
+] } as const;
 
 const contactItem = { oneOf: [
   object({ type: { const: "phone" }, value: { type: "string", pattern: "^\\+?[0-9][0-9 ()-]{3,}$" } }, ["type", "value"]),
@@ -28,6 +35,13 @@ const contactItem = { oneOf: [
   object({ type: { const: "address" }, value: text, href: https }, ["type", "value"]),
   object({ type: { const: "line" }, value: text, href: https }, ["type", "value", "href"]),
 ] } as const;
+
+const contactFields = {
+  image,
+  items: { type: "array", items: contactItem, minItems: 1 },
+  hours: { type: "array", items: object({ label: text, value: text }, ["label", "value"]), minItems: 1 },
+} as const;
+const requiredContactFields = ["layout", "image", "items", "hours"] as const;
 
 export const storeSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
@@ -49,11 +63,10 @@ export const storeSchema = {
     }, ["primary", "secondary", "tertiary", "font"]),
     hero,
     services: { type: "array", items: service },
-    contact: object({
-      layout: { const: "image-split" }, image,
-      items: { type: "array", items: contactItem, minItems: 1 },
-      hours: { type: "array", items: object({ label: text, value: text }, ["label", "value"]), minItems: 1 },
-    }, ["layout", "image", "items", "hours"]),
+    contact: { oneOf: [
+      object({ ...contactFields, layout: { const: "image-split" } }, requiredContactFields),
+      object({ ...contactFields, layout: { const: "image-overlay" } }, requiredContactFields),
+    ] },
     footer: object({ text }, ["text"]),
   }, ["name", "storeSlug", "selection", "seo", "theme", "hero", "services", "contact", "footer"]),
 } as const;

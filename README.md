@@ -81,10 +81,26 @@ npm run start
 | 04 | 完整色階、區塊選色與對比修正、Google Fonts 與中文備援 |
 | 05 | 完整回歸與交付紀錄 |
 
-各階段實際結果見驗證紀錄，規格完整對照見 [規劃總覽](docs/spec-planning.md)。第一階段最小頁面不會顯示完整卡片或配色，請依階段檢查。
+各階段結果見 [實作與驗證紀錄](docs/verification.md)，規格對照見 [規劃總覽](docs/spec-planning.md)。
+
+## 切換版型與輪播
+
+| 區塊 | `layout` | 必要內容 |
+| --- | --- | --- |
+| 主視覺 | `image-only` | `title`、`image`。移除 `description`，標題仍供輔助科技讀取 |
+| 主視覺 | `image-overlay`、`image-split` | `title`、`image`、`description` |
+| 服務 | `card-grid` | `items` 為卡片陣列，可設定 `columns` |
+| 服務 | `image-split` | `image` |
+| 服務 | `text-only` | `id`、`title`、`description` 等共同欄位，移除原版型的圖片或項目 |
+| 服務 | `carousel` | `items` 至少一張，各項 `image` 必填，`title`、`description` 選填 |
+| 聯絡 | `image-split`、`image-overlay` | `image`、`items`、`hours`，切換時可直接改 `layout` |
+
+例如將花店 `hero.layout` 改成 `image-only`，刪除同層的 `description`，重新載入 `/florist` 即可看到純圖主視覺。花店最後一個服務區塊示範輪播，用上一張／下一張或 Tab 搭配 Enter、Space 操作。首尾雙向循環，只有一張時隱藏控制。
 
 ## AI 使用、人工檢查與耗時
 
 使用 Codex 協助需求整理、OpenSpec 規劃、程式與測試撰寫、本機 SVG 佔位素材及文件。由代理執行的檢查、發現的問題與修正會如實記錄於 `docs/verification.md`；未將代理檢查宣稱為使用者已完成人工驗收。
 
-本次開發時間及未完成項目會在各階段完成時更新；規劃時間未追蹤，不虛填。若有更多時間，可加入遠端內容管理、圖片最佳化與更多瀏覽器／輔助科技測試；這些不在本次範圍。
+截至第二階段，從初始檔案建立至核心驗證約 20 分鐘，包含依賴安裝、環境排錯與測試；規劃時間未追蹤，不虛填。第三階段完整版型與第四階段完整主題尚待完成。若有更多時間，可加入遠端內容管理、圖片最佳化與更多瀏覽器／輔助科技測試；這些不在本次範圍。
+
+核心版型：主視覺 `image-overlay`、服務 `card-grid`、聯絡 `image-split`。Navbar 由 services 的順序與 navLabel（缺省取 title）產生；圖片疊字採不透明襯底，純色文字使用至少 4.5:1 對比。系統字型依 category 使用繁體中文襯線／無襯線備援。
